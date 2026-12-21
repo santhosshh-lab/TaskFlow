@@ -24,12 +24,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <AuthProvider>
           <App />
           <Toaster
-            theme="dark"
-            position="top-right"
+            theme="light"
+            position="bottom-right"
             richColors
             closeButton
             toastOptions={{
-              className: 'bg-[#111114] border-zinc-800 text-zinc-100',
+              className: 'text-[13px] border border-zinc-200 shadow-popover',
             }}
           />
         </AuthProvider>

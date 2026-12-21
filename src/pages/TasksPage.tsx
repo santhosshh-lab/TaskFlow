@@ -12,12 +12,14 @@ import {
   List,
   Loader2,
   Plus,
+  RotateCcw,
   Search,
-  SlidersHorizontal,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 import { PriorityBadge, StatusBadge } from '@/components/ui/Badge';
 import { EmptyState, PageLoader } from '@/components/ui/EmptyState';
@@ -32,7 +34,6 @@ import {
 import type {
   PaginationMeta,
   Task,
-  TaskPriority,
   TaskStatus,
   UserSummary,
   Workflow,
@@ -137,6 +138,12 @@ export function TasksPage() {
     },
   });
 
+  useEffect(() => {
+    if (createOpen && !form.getValues('assignedTo') && user?.id) {
+      form.setValue('assignedTo', user.id);
+    }
+  }, [createOpen, user?.id, form]);
+
   const createMutation = useMutation({
     mutationFn: async (values: CreateTaskForm) => {
       const payload = {
@@ -158,7 +165,7 @@ export function TasksPage() {
       return res.data.data as Task;
     },
     onSuccess: () => {
-      toast.success('Task created successfully');
+      toast.success('Task created');
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
@@ -180,13 +187,7 @@ export function TasksPage() {
   const selectedWf = form.watch('workflowId');
   const tasks = data?.tasks ?? [];
   const meta = data?.meta;
-
-  // Ensure assignedTo stays populated when modal opens or user loads
-  useEffect(() => {
-    if (createOpen && !form.getValues('assignedTo') && user?.id) {
-      form.setValue('assignedTo', user.id);
-    }
-  }, [createOpen, user?.id, form]);
+  const hasActiveFilters = Boolean(search || status || priority || workflowId || overdueOnly);
 
   const resetFilters = () => {
     setSearch('');
@@ -200,137 +201,144 @@ export function TasksPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-zinc-100">Tasks</h2>
-          <p className="text-sm text-zinc-400">
-            Create, track, filter, and route tasks through approval workflows.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-zinc-800 bg-[#111114] p-0.5">
+    <div className="space-y-4">
+      <PageHeader
+        title="Tasks"
+        description="Track operational work, filter by status or SLA, and route tasks for approval."
+        meta={
+          meta ? (
+            <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums">
+              {meta.total}
+            </span>
+          ) : null
+        }
+        actions={
+          <>
+            <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setView('table');
+                  setPage(1);
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors',
+                  view === 'table'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-800'
+                )}
+              >
+                <List className="h-3.5 w-3.5" />
+                List
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setView('kanban');
+                  setPage(1);
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors',
+                  view === 'kanban'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-800'
+                )}
+              >
+                <Kanban className="h-3.5 w-3.5" />
+                Board
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => {
-                setView('table');
-                setPage(1);
-              }}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition',
-                view === 'table'
-                  ? 'bg-zinc-100 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              )}
+              onClick={() => setCreateOpen(true)}
+              className="tf-btn-primary"
             >
-              <List className="h-3.5 w-3.5" />
-              Table
+              <Plus className="h-3.5 w-3.5" />
+              New task
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setView('kanban');
-                setPage(1);
-              }}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition',
-                view === 'kanban'
-                  ? 'bg-zinc-100 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              )}
-            >
-              <Kanban className="h-3.5 w-3.5" />
-              Kanban
-            </button>
-          </div>
-          <button type="button" onClick={() => setCreateOpen(true)} className="tf-btn-primary">
-            <Plus className="h-4 w-4" />
-            New Task
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {/* Filters Toolbar */}
-      <div className="tf-card p-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
-          <div className="relative xl:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="text"
-              placeholder="Search title, code, description..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              className="tf-input pl-9"
-            />
-          </div>
-          <select
-            value={status}
+      {/* Compact filter bar */}
+      <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 p-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            placeholder="Search by title, code, or description..."
+            value={search}
             onChange={(e) => {
-              setStatus(e.target.value);
+              setSearch(e.target.value);
               setPage(1);
             }}
-            className="tf-input"
-          >
-            <option value="">All Statuses</option>
-            <option value="PENDING_APPROVAL,IN_REVIEW">Pending &amp; In Review</option>
-            <option value="APPROVED,COMPLETED">Approved &amp; Completed</option>
-            {KANBAN_COLUMNS.map((st) => (
-              <option key={st} value={st}>
-                {STATUS_META[st].label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={priority}
-            onChange={(e) => {
-              setPriority(e.target.value);
-              setPage(1);
-            }}
-            className="tf-input"
-          >
-            <option value="">All Priorities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
-          </select>
-          <select
-            value={workflowId}
-            onChange={(e) => {
-              setWorkflowId(e.target.value);
-              setPage(1);
-            }}
-            className="tf-input"
-          >
-            <option value="">All Workflows</option>
-            {workflowsList.map((wf) => (
-              <option key={wf.id} value={wf.id}>
-                {wf.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={`${sortBy}:${sortOrder}`}
-            onChange={(e) => {
-              const [sb, so] = e.target.value.split(':');
-              setSortBy(sb);
-              setSortOrder(so as 'asc' | 'desc');
-            }}
-            className="tf-input"
-          >
-            <option value="createdAt:desc">Newest first</option>
-            <option value="createdAt:asc">Oldest first</option>
-            <option value="deadline:asc">Deadline soonest</option>
-            <option value="priority:desc">Highest priority</option>
-            <option value="title:asc">Title A–Z</option>
-          </select>
+            className="tf-input pl-8"
+          />
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-400">
+        <select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+          className="tf-select sm:w-[168px]"
+        >
+          <option value="">All statuses</option>
+          <option value="PENDING_APPROVAL,IN_REVIEW">Pending &amp; In review</option>
+          <option value="APPROVED,COMPLETED">Approved &amp; Completed</option>
+          {KANBAN_COLUMNS.map((st) => (
+            <option key={st} value={st}>
+              {STATUS_META[st].label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={priority}
+          onChange={(e) => {
+            setPriority(e.target.value);
+            setPage(1);
+          }}
+          className="tf-select sm:w-[132px]"
+        >
+          <option value="">All priorities</option>
+          <option value="CRITICAL">Critical</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+        <select
+          value={workflowId}
+          onChange={(e) => {
+            setWorkflowId(e.target.value);
+            setPage(1);
+          }}
+          className="tf-select sm:w-[168px]"
+        >
+          <option value="">All workflows</option>
+          {workflowsList.map((wf) => (
+            <option key={wf.id} value={wf.id}>
+              {wf.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={`${sortBy}:${sortOrder}`}
+          onChange={(e) => {
+            const [sb, so] = e.target.value.split(':');
+            setSortBy(sb);
+            setSortOrder(so as 'asc' | 'desc');
+          }}
+          className="tf-select sm:w-[146px]"
+        >
+          <option value="createdAt:desc">Newest first</option>
+          <option value="createdAt:asc">Oldest first</option>
+          <option value="deadline:asc">Due soonest</option>
+          <option value="priority:desc">Highest priority</option>
+          <option value="title:asc">Title A–Z</option>
+        </select>
+
+        <div className="flex items-center gap-2 sm:ml-auto">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[12px] font-medium text-zinc-600 hover:bg-zinc-50 whitespace-nowrap">
             <input
               type="checkbox"
               checked={overdueOnly}
@@ -338,51 +346,69 @@ export function TasksPage() {
                 setOverdueOnly(e.target.checked);
                 setPage(1);
               }}
-              className="rounded border-zinc-700 text-emerald-400 focus:ring-emerald-500/30"
+              className="rounded border-zinc-300 text-blue-600 focus:ring-blue-600/20"
             />
-            Show overdue tasks only
+            Overdue only
           </label>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="inline-flex items-center gap-1 font-medium text-zinc-400 hover:text-zinc-100"
-          >
-            <SlidersHorizontal className="h-3 w-3" />
-            Reset filters
-          </button>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="tf-btn-ghost text-[12px]"
+              title="Reset filters"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Content */}
+      {/* Main Content */}
       {isLoading ? (
         <PageLoader label="Loading tasks..." />
       ) : tasks.length === 0 ? (
         <EmptyState
           icon={CheckSquare}
-          title="No tasks match your filters"
-          description="Create a new task or adjust your search and filter criteria."
+          title="No tasks found"
+          description={
+            hasActiveFilters
+              ? 'Adjust or clear your filters to see matching tasks.'
+              : 'Create your first task to start routing requests for approval.'
+          }
           action={
-            <button type="button" onClick={() => setCreateOpen(true)} className="tf-btn-primary">
-              <Plus className="h-4 w-4" />
-              Create Task
-            </button>
+            hasActiveFilters ? (
+              <button type="button" onClick={resetFilters} className="tf-btn-secondary">
+                Clear filters
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="tf-btn-primary"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New task
+              </button>
+            )
           }
         />
       ) : view === 'table' ? (
         <div className="tf-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <table className="w-full min-w-[820px] border-collapse">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3">Task</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Priority</th>
-                  <th className="px-4 py-3">Assignee</th>
-                  <th className="px-4 py-3">Workflow</th>
-                  <th className="px-4 py-3">Deadline</th>
+                  <th className="tf-table-th w-[116px]">ID</th>
+                  <th className="tf-table-th">Task</th>
+                  <th className="tf-table-th w-[156px]">Status</th>
+                  <th className="tf-table-th w-[108px]">Priority</th>
+                  <th className="tf-table-th w-[160px]">Assignee</th>
+                  <th className="tf-table-th w-[180px]">Workflow</th>
+                  <th className="tf-table-th w-[124px]">Due</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
+              <tbody className="divide-y divide-zinc-100">
                 {tasks.map((task) => {
                   const overdue = isTaskOverdue(task.deadline, task.status);
                   const assignee =
@@ -390,48 +416,60 @@ export function TasksPage() {
                   const wfName =
                     task.workflowSnapshot?.workflowName ||
                     (typeof task.workflowId === 'object' && task.workflowId?.name) ||
-                    'None';
+                    '—';
                   return (
-                    <tr key={task.id} className="transition hover:bg-zinc-900/60">
-                      <td className="px-4 py-3.5">
-                        <Link
-                          to={`/tasks/${task.id}`}
-                          className="group block max-w-xs sm:max-w-sm"
-                        >
-                          <p className="font-medium text-zinc-100 group-hover:text-emerald-400 truncate">
-                            {task.title}
-                          </p>
-                          <p className="text-xs font-mono text-zinc-500">{task.taskCode}</p>
+                    <tr
+                      key={task.id}
+                      className="group transition-colors duration-75 hover:bg-zinc-50/90"
+                    >
+                      <td className="tf-table-td font-mono text-[12px] text-zinc-500">
+                        <Link to={`/tasks/${task.id}`} className="hover:text-blue-600">
+                          {task.taskCode}
                         </Link>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="tf-table-td">
+                        <Link
+                          to={`/tasks/${task.id}`}
+                          className="block max-w-md truncate font-medium text-zinc-900 group-hover:text-blue-600"
+                        >
+                          {task.title}
+                        </Link>
+                      </td>
+                      <td className="tf-table-td">
                         <StatusBadge status={task.status} />
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="tf-table-td">
                         <PriorityBadge priority={task.priority} />
                       </td>
-                      <td className="px-4 py-3.5 text-zinc-300">{assignee}</td>
-                      <td className="px-4 py-3.5">
-                        <span className="text-xs text-zinc-400">{wfName}</span>
+                      <td className="tf-table-td">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Avatar name={assignee} size="xs" />
+                          <span className="truncate text-zinc-700">{assignee}</span>
+                        </div>
+                      </td>
+                      <td className="tf-table-td">
+                        <span className="block truncate max-w-[165px] text-[12px] text-zinc-700">
+                          {wfName}
+                        </span>
                         {task.workflowSnapshot && task.currentStageOrder > 0 && (
-                          <span className="block text-[11px] text-zinc-500">
+                          <span className="block text-[11px] text-zinc-400 tabular-nums">
                             Stage {task.currentStageOrder}/{task.workflowSnapshot.stages.length}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="tf-table-td">
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1.5 text-xs font-medium',
-                            overdue ? 'text-red-400' : 'text-zinc-400'
+                            'inline-flex items-center gap-1 text-[12px] tabular-nums whitespace-nowrap',
+                            overdue ? 'font-medium text-red-600' : 'text-zinc-500'
                           )}
                         >
                           {overdue ? (
-                            <AlertCircle className="h-3.5 w-3.5" />
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                           ) : (
-                            <Calendar className="h-3.5 w-3.5 text-zinc-500" />
+                            <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
                           )}
-                          {formatDate(task.deadline)}
+                          {formatDate(task.deadline, 'MMM d, yyyy')}
                         </span>
                       </td>
                     </tr>
@@ -451,55 +489,60 @@ export function TasksPage() {
           )}
         </div>
       ) : (
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="flex gap-3 overflow-x-auto pb-3">
           {KANBAN_COLUMNS.map((colStatus) => {
             const colTasks = tasks.filter((t) => t.status === colStatus);
             const colMeta = STATUS_META[colStatus];
             return (
               <div
                 key={colStatus}
-                className={cn(
-                  'w-72 shrink-0 rounded-xl border border-t-4 border-zinc-800 bg-[#0e0e11] flex flex-col max-h-[70vh]',
-                  colMeta.columnAccent
-                )}
+                className="flex w-[268px] shrink-0 flex-col rounded-lg border border-zinc-200 bg-[#f7f7f8] max-h-[72vh]"
               >
-                <div className="flex items-center justify-between px-3.5 py-3">
-                  <span className="text-xs font-semibold text-zinc-100">{colMeta.label}</span>
-                  <span className="rounded-full bg-[#111114] px-2 py-0.5 text-[11px] font-semibold text-zinc-400 border border-zinc-800 tabular-nums">
+                <div className="flex items-center justify-between border-b border-zinc-200/80 px-3 py-2.5">
+                  <span className="flex items-center gap-2 text-[12px] font-semibold text-zinc-800">
+                    <span className={cn('h-2 w-2 rounded-full', colMeta.dot)} />
+                    {colMeta.label}
+                  </span>
+                  <span className="rounded bg-zinc-200/70 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums">
                     {colTasks.length}
                   </span>
                 </div>
-                <div className="flex-1 space-y-2.5 overflow-y-auto px-2.5 pb-3">
+                <div className="flex-1 space-y-2 overflow-y-auto p-2">
                   {colTasks.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-zinc-700 px-3 py-6 text-center text-xs text-zinc-500">
-                      No tasks
+                    <div className="rounded-md border border-dashed border-zinc-300/80 px-3 py-6 text-center text-[12px] text-zinc-400">
+                      Empty
                     </div>
                   ) : (
                     colTasks.map((task) => {
                       const overdue = isTaskOverdue(task.deadline, task.status);
+                      const assignee =
+                        typeof task.assignedTo === 'object' ? task.assignedTo?.name : '';
                       return (
                         <Link
                           key={task.id}
                           to={`/tasks/${task.id}`}
-                          className="block rounded-lg border border-zinc-800 bg-[#111114] p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#141418] hover:shadow-glow"
+                          className="block rounded-md border border-zinc-200 bg-white p-3 shadow-xs transition-colors hover:border-zinc-300"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] text-zinc-500">
+                            <span className="font-mono text-[11px] text-zinc-400">
                               {task.taskCode}
                             </span>
                             <PriorityBadge priority={task.priority} />
                           </div>
-                          <p className="mt-1.5 text-sm font-medium text-zinc-100 line-clamp-2">
+                          <p className="mt-1.5 text-[13px] font-medium leading-snug text-zinc-900 line-clamp-2">
                             {task.title}
                           </p>
-                          <div className="mt-3 flex items-center justify-between text-[11px]">
-                            <span className="truncate text-zinc-400">
-                              {typeof task.assignedTo === 'object' ? task.assignedTo?.name : ''}
-                            </span>
+                          <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <Avatar name={assignee} size="xs" />
+                              <span className="truncate text-[11px] text-zinc-500">
+                                {assignee}
+                              </span>
+                            </div>
                             <span
                               className={cn(
-                                'font-medium whitespace-nowrap',
-                                overdue ? 'text-red-400' : 'text-zinc-500'
+                                'text-[11px] tabular-nums whitespace-nowrap',
+                                overdue ? 'font-medium text-red-600' : 'text-zinc-400'
                               )}
                             >
                               {formatDate(task.deadline, 'MMM d')}
@@ -516,54 +559,56 @@ export function TasksPage() {
         </div>
       )}
 
-      {/* Create Task Modal */}
+      {/* Create Task Dialog */}
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create New Task"
+        title="New task"
         description="Save as a draft or attach a workflow to submit directly for approval."
         size="lg"
       >
         <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))} className="space-y-4">
           <div>
             <label className="tf-label" htmlFor="task-title">
-              Title *
+              Title <span className="text-red-500">*</span>
             </label>
             <input
               id="task-title"
-              placeholder="e.g., Annual Security Vendor Renewal"
+              placeholder="e.g., Annual security vendor renewal"
               className="tf-input"
               {...form.register('title')}
             />
             {form.formState.errors.title && (
-              <p className="mt-1 text-xs text-red-400">{form.formState.errors.title.message}</p>
+              <p className="mt-1 text-[12px] text-red-600">
+                {form.formState.errors.title.message}
+              </p>
             )}
           </div>
 
           <div>
             <label className="tf-label" htmlFor="task-desc">
-              Description *
+              Description <span className="text-red-500">*</span>
             </label>
             <textarea
               id="task-desc"
               rows={4}
-              placeholder="Provide business context, deliverables, and approval notes..."
+              placeholder="Provide context, scope, and notes for reviewers..."
               className="tf-input"
               {...form.register('description')}
             />
             {form.formState.errors.description && (
-              <p className="mt-1 text-xs text-red-400">
+              <p className="mt-1 text-[12px] text-red-600">
                 {form.formState.errors.description.message}
               </p>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="tf-label" htmlFor="task-priority">
                 Priority
               </label>
-              <select id="task-priority" className="tf-input" {...form.register('priority')}>
+              <select id="task-priority" className="tf-select" {...form.register('priority')}>
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
                 <option value="HIGH">High</option>
@@ -572,7 +617,7 @@ export function TasksPage() {
             </div>
             <div>
               <label className="tf-label" htmlFor="task-deadline">
-                Deadline *
+                Deadline <span className="text-red-500">*</span>
               </label>
               <input
                 id="task-deadline"
@@ -581,19 +626,19 @@ export function TasksPage() {
                 {...form.register('deadline')}
               />
               {form.formState.errors.deadline && (
-                <p className="mt-1 text-xs text-red-400">
+                <p className="mt-1 text-[12px] text-red-600">
                   {form.formState.errors.deadline.message}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="tf-label" htmlFor="task-assignee">
-                Assign To
+                Assignee
               </label>
-              <select id="task-assignee" className="tf-input" {...form.register('assignedTo')}>
+              <select id="task-assignee" className="tf-select" {...form.register('assignedTo')}>
                 {usersList.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name} ({u.role})
@@ -603,10 +648,10 @@ export function TasksPage() {
             </div>
             <div>
               <label className="tf-label" htmlFor="task-workflow">
-                Approval Workflow
+                Approval workflow
               </label>
-              <select id="task-workflow" className="tf-input" {...form.register('workflowId')}>
-                <option value="">No workflow (Draft only)</option>
+              <select id="task-workflow" className="tf-select" {...form.register('workflowId')}>
+                <option value="">No workflow (draft only)</option>
                 {workflowsList.map((wf) => (
                   <option key={wf.id} value={wf.id}>
                     {wf.name} ({wf.stages.length} stage{wf.stages.length === 1 ? '' : 's'})
@@ -622,24 +667,24 @@ export function TasksPage() {
             </label>
             <input
               id="task-tags"
-              placeholder="e.g., finance, q1, compliance"
+              placeholder="finance, q1, compliance"
               className="tf-input"
               {...form.register('tags')}
             />
           </div>
 
           {selectedWf && (
-            <label className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs font-medium text-emerald-200">
+            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-blue-200 bg-blue-50/70 px-3 py-2 text-[12px] font-medium text-blue-900">
               <input
                 type="checkbox"
-                className="rounded border-emerald-500/40 text-emerald-400 focus:ring-emerald-500/30"
+                className="rounded border-blue-300 text-blue-600 focus:ring-blue-600/20"
                 {...form.register('submitImmediately')}
               />
-              Submit immediately to stage 1 reviewer after creating
+              Submit immediately to stage 1 reviewer upon creation
             </label>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-3.5">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
@@ -652,8 +697,8 @@ export function TasksPage() {
               disabled={createMutation.isPending}
               className="tf-btn-primary"
             >
-              {createMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Create Task
+              {createMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Create task
             </button>
           </div>
         </form>

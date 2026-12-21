@@ -13,6 +13,7 @@ import {
 import { toast } from 'sonner';
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { ApprovalStatusBadge, PriorityBadge } from '@/components/ui/Badge';
 import { EmptyState, PageLoader } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
@@ -22,7 +23,7 @@ import type { ApprovalRecord } from '@/types';
 const STATUS_TABS = [
   { key: 'PENDING', label: 'Pending' },
   { key: 'APPROVED', label: 'Approved' },
-  { key: 'CHANGES_REQUESTED', label: 'Changes Requested' },
+  { key: 'CHANGES_REQUESTED', label: 'Changes requested' },
   { key: 'REJECTED', label: 'Rejected' },
   { key: 'ALL', label: 'All' },
 ];
@@ -85,52 +86,59 @@ export function ApprovalsPage() {
   });
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-zinc-100">Approval Inbox</h2>
-          <p className="text-sm text-zinc-400">
-            Review assigned workflow stages, approve requests, or request revisions.
-          </p>
-        </div>
-        {user?.role === 'ADMIN' && (
-          <div className="inline-flex rounded-lg border border-zinc-800 bg-[#111114] p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setScope('mine')}
-              className={cn(
-                'rounded-md px-3 py-1.5 font-medium transition',
-                scope === 'mine' ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
-              )}
-            >
-              Assigned to Me
-            </button>
-            <button
-              type="button"
-              onClick={() => setScope('all')}
-              className={cn(
-                'rounded-md px-3 py-1.5 font-medium transition',
-                scope === 'all' ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400'
-              )}
-            >
-              All Organization
-            </button>
-          </div>
-        )}
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Approval inbox"
+        description="Review assigned workflow stages, approve requests, or return items with feedback."
+        meta={
+          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums">
+            {approvals.length}
+          </span>
+        }
+        actions={
+          user?.role === 'ADMIN' ? (
+            <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5 text-[12px]">
+              <button
+                type="button"
+                onClick={() => setScope('mine')}
+                className={cn(
+                  'rounded px-2.5 py-1 font-medium transition-colors',
+                  scope === 'mine'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-800'
+                )}
+              >
+                Assigned to me
+              </button>
+              <button
+                type="button"
+                onClick={() => setScope('all')}
+                className={cn(
+                  'rounded px-2.5 py-1 font-medium transition-colors',
+                  scope === 'all'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-800'
+                )}
+              >
+                All organization
+              </button>
+            </div>
+          ) : undefined
+        }
+      />
 
-      {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto border-b border-zinc-800 pb-px">
+      {/* Underline tabs */}
+      <div className="flex gap-1 overflow-x-auto border-b border-zinc-200">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setStatusFilter(tab.key)}
             className={cn(
-              'whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition',
+              'whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors',
               statusFilter === tab.key
-                ? 'border-emerald-500 text-emerald-400'
-                : 'border-transparent text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                ? 'border-zinc-900 text-zinc-900'
+                : 'border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-800'
             )}
           >
             {tab.label}
@@ -139,115 +147,124 @@ export function ApprovalsPage() {
       </div>
 
       {isLoading ? (
-        <PageLoader label="Loading approval queue..." />
+        <PageLoader label="Loading approval inbox..." />
       ) : approvals.length === 0 ? (
         <EmptyState
           icon={ClipboardCheck}
           title={
             statusFilter === 'PENDING'
-              ? 'No pending approvals'
+              ? 'Inbox is clear'
               : 'No approval records in this view'
           }
-          description="Requests assigned to you for review will appear here automatically."
+          description="Requests routed to you for review will appear here."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="tf-card divide-y divide-zinc-200 overflow-hidden">
           {approvals.map((record) => {
             const task = record.task;
             if (!task) return null;
             const isOverdue =
               record.status === 'PENDING' && new Date(record.dueAt).getTime() < Date.now();
             return (
-              <div key={record.id} className="tf-card-interactive p-5 animate-fade-up">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs text-zinc-400">{task.taskCode}</span>
-                      <ApprovalStatusBadge status={record.status} />
-                      <PriorityBadge priority={task.priority} />
-                      <span className="rounded-md bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-zinc-400">
-                        Stage {record.stageOrder}/{task.totalStages}: {record.stageName}
-                      </span>
-                    </div>
-                    <Link
-                      to={`/tasks/${task.id}`}
-                      className="inline-flex items-center gap-1.5 text-base font-semibold text-zinc-100 hover:text-emerald-400"
-                    >
-                      {task.title}
-                      <ExternalLink className="h-3.5 w-3.5 text-zinc-500" />
-                    </Link>
-                    <p className="text-xs text-zinc-400">
-                      {task.workflowName} · Submitted by{' '}
-                      <span className="font-medium text-zinc-300">
-                        {task.createdBy?.name ?? '—'}
-                      </span>
-                      {scope === 'all' && record.reviewer && (
-                        <>
-                          {' '}
-                          · Reviewer:{' '}
-                          <span className="font-medium text-zinc-300">{record.reviewer.name}</span>
-                        </>
-                      )}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400 pt-0.5">
-                      <span
-                        className={cn(
-                          'inline-flex items-center gap-1',
-                          isOverdue && 'font-semibold text-red-400'
-                        )}
-                      >
-                        <Clock className="h-3.5 w-3.5" />
-                        {record.decidedAt
-                          ? `Decided ${formatRelative(record.decidedAt)}`
-                          : `SLA due ${formatDate(record.dueAt)}`}
-                      </span>
-                      <span>Round {record.submissionRound}</span>
-                    </div>
-                    {record.comment && (
-                      <p className="mt-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-300 italic">
-                        “{record.comment}”
-                      </p>
-                    )}
+              <div
+                key={record.id}
+                className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/70 lg:flex-row lg:items-center lg:justify-between"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {task.taskCode}
+                    </span>
+                    <ApprovalStatusBadge status={record.status} />
+                    <PriorityBadge priority={task.priority} />
+                    <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums">
+                      Stage {record.stageOrder}/{task.totalStages} · {record.stageName}
+                    </span>
                   </div>
 
-                  {record.status === 'PENDING' && (
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNote('');
-                          setActiveAction({ record, type: 'approve' });
-                        }}
-                        className="tf-btn-success py-1.5 text-xs"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNote('');
-                          setActiveAction({ record, type: 'changes' });
-                        }}
-                        className="tf-btn-secondary border-orange-500/40 py-1.5 text-xs text-orange-300 hover:bg-orange-500/10"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Changes
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNote('');
-                          setActiveAction({ record, type: 'reject' });
-                        }}
-                        className="tf-btn-danger py-1.5 text-xs"
-                      >
-                        <XCircle className="h-3.5 w-3.5" />
-                        Reject
-                      </button>
-                    </div>
+                  <Link
+                    to={`/tasks/${task.id}`}
+                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-zinc-900 hover:text-blue-600"
+                  >
+                    {task.title}
+                    <ExternalLink className="h-3 w-3 text-zinc-400" />
+                  </Link>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-zinc-500">
+                    <span>{task.workflowName}</span>
+                    <span>·</span>
+                    <span>
+                      Submitted by{' '}
+                      <span className="text-zinc-700">{task.createdBy?.name ?? '—'}</span>
+                    </span>
+                    {scope === 'all' && record.reviewer && (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Reviewer:{' '}
+                          <span className="text-zinc-700">{record.reviewer.name}</span>
+                        </span>
+                      </>
+                    )}
+                    <span>·</span>
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 tabular-nums',
+                        isOverdue && 'font-medium text-red-600'
+                      )}
+                    >
+                      <Clock className="h-3 w-3" />
+                      {record.decidedAt
+                        ? `Decided ${formatRelative(record.decidedAt)}`
+                        : `SLA ${formatDate(record.dueAt)}`}
+                    </span>
+                    <span>· R{record.submissionRound}</span>
+                  </div>
+
+                  {record.comment && (
+                    <p className="mt-1.5 max-w-2xl rounded border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[12px] text-zinc-700">
+                      {record.comment}
+                    </p>
                   )}
                 </div>
+
+                {record.status === 'PENDING' && (
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNote('');
+                        setActiveAction({ record, type: 'approve' });
+                      }}
+                      className="tf-btn-approve py-1 text-[12px]"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNote('');
+                        setActiveAction({ record, type: 'changes' });
+                      }}
+                      className="tf-btn-secondary py-1 text-[12px]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Changes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNote('');
+                        setActiveAction({ record, type: 'reject' });
+                      }}
+                      className="tf-btn-danger py-1 text-[12px]"
+                    >
+                      <XCircle className="h-3.5 w-3.5" />
+                      Reject
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -259,10 +276,10 @@ export function ApprovalsPage() {
         onClose={() => setActiveAction(null)}
         title={
           activeAction?.type === 'approve'
-            ? 'Approve Request'
+            ? 'Approve request'
             : activeAction?.type === 'reject'
-              ? 'Reject Request'
-              : 'Request Changes'
+              ? 'Reject request'
+              : 'Request changes'
         }
         description={
           activeAction
@@ -273,11 +290,7 @@ export function ApprovalsPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (
-              activeAction &&
-              activeAction.type !== 'approve' &&
-              note.trim().length < 5
-            ) {
+            if (activeAction && activeAction.type !== 'approve' && note.trim().length < 5) {
               toast.error('Please enter at least 5 characters explaining your decision.');
               return;
             }
@@ -290,8 +303,8 @@ export function ApprovalsPage() {
               {activeAction?.type === 'approve'
                 ? 'Comment (optional)'
                 : activeAction?.type === 'reject'
-                  ? 'Rejection Reason *'
-                  : 'Requested Changes *'}
+                  ? 'Rejection reason *'
+                  : 'Requested changes *'}
             </label>
             <textarea
               rows={4}
@@ -302,7 +315,7 @@ export function ApprovalsPage() {
               required={activeAction?.type !== 'approve'}
             />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-3">
             <button
               type="button"
               onClick={() => setActiveAction(null)}
@@ -315,14 +328,14 @@ export function ApprovalsPage() {
               disabled={decisionMutation.isPending}
               className={
                 activeAction?.type === 'approve'
-                  ? 'tf-btn-success'
+                  ? 'tf-btn-approve'
                   : activeAction?.type === 'reject'
-                    ? 'tf-btn-danger'
-                    : 'tf-btn-navy'
+                    ? 'tf-btn-danger-solid'
+                    : 'tf-btn-primary'
               }
             >
-              {decisionMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm Decision
+              {decisionMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Confirm decision
             </button>
           </div>
         </form>

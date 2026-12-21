@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Edit3, Loader2, Plus, Search, Shield, UserCheck, UserX } from 'lucide-react';
+import { Edit3, Loader2, Plus, Search, UserCheck, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Avatar } from '@/components/ui/Avatar';
 import { RoleBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { PageLoader } from '@/components/ui/EmptyState';
-import { cn, extractErrorMessage, formatDate, getInitials } from '@/utils/format';
+import { cn, extractErrorMessage, formatDate } from '@/utils/format';
 import type { Role, User } from '@/types';
 
 export function UsersPage() {
@@ -99,37 +101,40 @@ export function UsersPage() {
   });
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-zinc-100">User Management</h2>
-          <p className="text-sm text-zinc-400">
-            Provision accounts, assign roles, and manage active organization access.
-          </p>
-        </div>
-        <button type="button" onClick={openCreate} className="tf-btn-primary">
-          <Plus className="h-4 w-4" />
-          Add User
-        </button>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Users & roles"
+        description="Provision accounts, assign RBAC roles, and manage organization access."
+        meta={
+          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums">
+            {users.length}
+          </span>
+        }
+        actions={
+          <button type="button" onClick={openCreate} className="tf-btn-primary">
+            <Plus className="h-3.5 w-3.5" />
+            Add user
+          </button>
+        }
+      />
 
-      <div className="tf-card p-4 flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 p-2.5 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
-            placeholder="Search by name, email, department..."
+            placeholder="Search by name, email, or department..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="tf-input pl-9"
+            className="tf-input pl-8"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="tf-input sm:w-48"
+          className="tf-select sm:w-44"
         >
-          <option value="">All Roles</option>
+          <option value="">All roles</option>
           <option value="ADMIN">Admin</option>
           <option value="REVIEWER">Reviewer</option>
           <option value="EMPLOYEE">Employee</option>
@@ -137,69 +142,67 @@ export function UsersPage() {
       </div>
 
       {isLoading ? (
-        <PageLoader label="Loading users..." />
+        <PageLoader label="Loading directory..." />
       ) : (
         <div className="tf-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left text-sm">
-              <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <table className="w-full min-w-[780px] border-collapse">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3">User</th>
-                  <th className="px-4 py-3">Role</th>
-                  <th className="px-4 py-3">Department</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Last Login</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="tf-table-th">Member</th>
+                  <th className="tf-table-th w-[120px]">Role</th>
+                  <th className="tf-table-th w-[190px]">Department / Title</th>
+                  <th className="tf-table-th w-[110px]">Status</th>
+                  <th className="tf-table-th w-[130px]">Last sign-in</th>
+                  <th className="tf-table-th w-[100px] text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
+              <tbody className="divide-y divide-zinc-100">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-zinc-900/60">
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-zinc-100 uppercase">
-                          {getInitials(u.name)}
-                        </div>
-                        <div>
-                          <p className="font-medium text-zinc-100">{u.name}</p>
-                          <p className="text-xs text-zinc-400">{u.email}</p>
+                  <tr key={u.id} className="transition-colors hover:bg-zinc-50/90">
+                    <td className="tf-table-td">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={u.name} size="md" />
+                        <div className="min-w-0 leading-tight">
+                          <p className="truncate font-medium text-zinc-900">{u.name}</p>
+                          <p className="truncate text-[12px] text-zinc-500">{u.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="tf-table-td">
                       <RoleBadge role={u.role} />
                     </td>
-                    <td className="px-4 py-3.5">
-                      <p className="text-zinc-200">{u.department}</p>
-                      <p className="text-xs text-zinc-500">{u.jobTitle}</p>
+                    <td className="tf-table-td leading-tight">
+                      <p className="text-zinc-800">{u.department}</p>
+                      <p className="text-[11px] text-zinc-400">{u.jobTitle}</p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="tf-table-td">
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                          'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium',
                           u.isActive
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                            : 'border-red-500/30 bg-red-500/10 text-red-300'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-zinc-200 bg-zinc-100 text-zinc-600'
                         )}
                       >
                         <span
                           className={cn(
                             'h-1.5 w-1.5 rounded-full',
-                            u.isActive ? 'bg-emerald-500' : 'bg-red-500'
+                            u.isActive ? 'bg-emerald-500' : 'bg-zinc-400'
                           )}
                         />
                         {u.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-zinc-400">
+                    <td className="tf-table-td text-[12px] text-zinc-500 tabular-nums">
                       {u.lastLoginAt ? formatDate(u.lastLoginAt) : 'Never'}
                     </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex justify-end gap-1.5">
+                    <td className="tf-table-td">
+                      <div className="flex justify-end gap-1">
                         <button
                           type="button"
                           onClick={() => openEdit(u)}
-                          className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-800/80"
+                          className="tf-btn-ghost p-1.5"
                           title="Edit user"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
@@ -209,10 +212,10 @@ export function UsersPage() {
                           disabled={u.id === currentUser?.id}
                           onClick={() => statusMutation.mutate(u)}
                           className={cn(
-                            'rounded-lg border p-1.5 disabled:opacity-30',
+                            'rounded-md p-1.5 transition-colors disabled:opacity-30',
                             u.isActive
-                              ? 'border-red-500/30 text-red-400 hover:bg-red-500/10'
-                              : 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'
+                              ? 'text-zinc-500 hover:bg-red-50 hover:text-red-600'
+                              : 'text-emerald-600 hover:bg-emerald-50'
                           )}
                           title={u.isActive ? 'Deactivate user' : 'Activate user'}
                         >
@@ -235,8 +238,8 @@ export function UsersPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? `Edit User — ${editing.name}` : 'Create New User'}
-        description="Role assignments are audited and enforced on the backend API."
+        title={editing ? `Edit user — ${editing.name}` : 'Add user'}
+        description="Role assignments are logged in the audit trail and enforced on the API."
       >
         <form
           onSubmit={(e) => {
@@ -246,7 +249,7 @@ export function UsersPage() {
           className="space-y-4"
         >
           <div>
-            <label className="tf-label">Full Name *</label>
+            <label className="tf-label">Full name *</label>
             <input
               className="tf-input"
               value={formState.name}
@@ -256,7 +259,7 @@ export function UsersPage() {
           </div>
           {!editing && (
             <div>
-              <label className="tf-label">Email *</label>
+              <label className="tf-label">Email address *</label>
               <input
                 type="email"
                 className="tf-input"
@@ -266,14 +269,11 @@ export function UsersPage() {
               />
             </div>
           )}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="tf-label">
-                <Shield className="mr-1 inline h-3 w-3" />
-                Role *
-              </label>
+              <label className="tf-label">Role *</label>
               <select
-                className="tf-input"
+                className="tf-select"
                 value={formState.role}
                 onChange={(e) => setFormState({ ...formState, role: e.target.value as Role })}
               >
@@ -284,7 +284,7 @@ export function UsersPage() {
             </div>
             <div>
               <label className="tf-label">
-                {editing ? 'Reset Password (optional)' : 'Initial Password *'}
+                {editing ? 'Reset password (optional)' : 'Initial password *'}
               </label>
               <input
                 type="password"
@@ -297,7 +297,7 @@ export function UsersPage() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="tf-label">Department</label>
               <input
@@ -307,7 +307,7 @@ export function UsersPage() {
               />
             </div>
             <div>
-              <label className="tf-label">Job Title</label>
+              <label className="tf-label">Job title</label>
               <input
                 className="tf-input"
                 value={formState.jobTitle}
@@ -315,7 +315,7 @@ export function UsersPage() {
               />
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-3.5">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
@@ -328,8 +328,8 @@ export function UsersPage() {
               disabled={saveMutation.isPending}
               className="tf-btn-primary"
             >
-              {saveMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {editing ? 'Save Changes' : 'Create User'}
+              {saveMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {editing ? 'Save changes' : 'Create user'}
             </button>
           </div>
         </form>

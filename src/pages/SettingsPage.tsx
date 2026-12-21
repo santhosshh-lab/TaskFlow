@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Save, ShieldCheck } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Avatar } from '@/components/ui/Avatar';
 import { RoleBadge } from '@/components/ui/Badge';
 import { PageLoader } from '@/components/ui/EmptyState';
 import { extractErrorMessage } from '@/utils/format';
@@ -54,139 +56,154 @@ export function SettingsPage() {
   if (isLoading) return <PageLoader label="Loading settings..." />;
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-zinc-100">Settings</h2>
-        <p className="text-sm text-zinc-400">
-          Your profile details and organization-level approval configuration.
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-8">
+      <PageHeader
+        title="Settings"
+        description="Manage your account profile and workspace-wide approval defaults."
+      />
 
-      {/* Profile Summary */}
-      <div className="tf-card p-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-zinc-100">My Account</h3>
-          {user && <RoleBadge role={user.role} />}
+      {/* Profile section — horizontal two-column Linear/Kissflow layout */}
+      <section className="grid grid-cols-1 gap-6 border-t border-zinc-200 pt-6 md:grid-cols-[240px_1fr]">
+        <div>
+          <h3 className="text-[13px] font-semibold text-zinc-900">Profile</h3>
+          <p className="mt-1 text-[12px] leading-relaxed text-zinc-500">
+            Your signed-in account details and assigned workspace role.
+          </p>
         </div>
-        <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-zinc-400">Full Name</dt>
-            <dd className="mt-0.5 font-medium text-zinc-100">{user?.name}</dd>
+        <div className="tf-card p-5">
+          <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
+            <Avatar name={user?.name} size="md" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[14px] font-semibold text-zinc-900">{user?.name}</p>
+                {user && <RoleBadge role={user.role} />}
+              </div>
+              <p className="text-[12px] text-zinc-500">{user?.email}</p>
+            </div>
           </div>
-          <div>
-            <dt className="text-xs text-zinc-400">Email</dt>
-            <dd className="mt-0.5 font-medium text-zinc-100">{user?.email}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-zinc-400">Department</dt>
-            <dd className="mt-0.5 font-medium text-zinc-100">{user?.department}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-zinc-400">Job Title</dt>
-            <dd className="mt-0.5 font-medium text-zinc-100">{user?.jobTitle}</dd>
-          </div>
-        </dl>
-      </div>
+          <dl className="mt-4 grid grid-cols-1 gap-4 text-[13px] sm:grid-cols-2">
+            <div>
+              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                Department
+              </dt>
+              <dd className="mt-0.5 font-medium text-zinc-900">{user?.department}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                Job title
+              </dt>
+              <dd className="mt-0.5 font-medium text-zinc-900">{user?.jobTitle}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
 
-      {/* Org Settings */}
-      <form
-        className="tf-card p-6 space-y-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          saveMutation.mutate();
-        }}
-      >
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-emerald-400" />
-          <h3 className="text-sm font-semibold text-zinc-100">Organization Policy</h3>
+      {/* Organization policy section */}
+      <section className="grid grid-cols-1 gap-6 border-t border-zinc-200 pt-6 md:grid-cols-[240px_1fr]">
+        <div>
+          <h3 className="text-[13px] font-semibold text-zinc-900">Organization policy</h3>
+          <p className="mt-1 text-[12px] leading-relaxed text-zinc-500">
+            Defaults applied to approval SLAs, deadline notifications, and registration.
+          </p>
           {!isAdmin && (
-            <span className="ml-auto text-xs text-zinc-500">Read-only (Admin required)</span>
+            <p className="mt-2 rounded border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] text-zinc-500">
+              Read-only — admin role required to edit.
+            </p>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="tf-label">Organization Name</label>
-            <input
-              className="tf-input"
-              disabled={!isAdmin}
-              value={form.organizationName}
-              onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
-            />
+        <form
+          className="tf-card space-y-4 p-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveMutation.mutate();
+          }}
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="tf-label">Organization name</label>
+              <input
+                className="tf-input"
+                disabled={!isAdmin}
+                value={form.organizationName}
+                onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="tf-label">Support email</label>
+              <input
+                type="email"
+                className="tf-input"
+                disabled={!isAdmin}
+                value={form.supportEmail}
+                onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="tf-label">Deadline warning window (hours)</label>
+              <input
+                type="number"
+                min={1}
+                max={336}
+                className="tf-input tabular-nums"
+                disabled={!isAdmin}
+                value={form.deadlineWarningHours}
+                onChange={(e) =>
+                  setForm({ ...form, deadlineWarningHours: Number(e.target.value) })
+                }
+              />
+            </div>
+            <div>
+              <label className="tf-label">Default stage SLA (hours)</label>
+              <input
+                type="number"
+                min={1}
+                max={720}
+                className="tf-input tabular-nums"
+                disabled={!isAdmin}
+                value={form.defaultSlaHours}
+                onChange={(e) => setForm({ ...form, defaultSlaHours: Number(e.target.value) })}
+              />
+            </div>
           </div>
-          <div>
-            <label className="tf-label">Support Email</label>
+
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-zinc-200 bg-zinc-50/70 p-3 text-[12px] text-zinc-600">
             <input
-              type="email"
-              className="tf-input"
+              type="checkbox"
               disabled={!isAdmin}
-              value={form.supportEmail}
-              onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="tf-label">Deadline Alert Window (hours)</label>
-            <input
-              type="number"
-              min={1}
-              max={336}
-              className="tf-input"
-              disabled={!isAdmin}
-              value={form.deadlineWarningHours}
+              checked={form.allowPublicRegistration}
               onChange={(e) =>
-                setForm({ ...form, deadlineWarningHours: Number(e.target.value) })
+                setForm({ ...form, allowPublicRegistration: e.target.checked })
               }
+              className="mt-0.5 rounded border-zinc-300 text-blue-600 focus:ring-blue-600/20"
             />
-          </div>
-          <div>
-            <label className="tf-label">Default Stage SLA (hours)</label>
-            <input
-              type="number"
-              min={1}
-              max={720}
-              className="tf-input"
-              disabled={!isAdmin}
-              value={form.defaultSlaHours}
-              onChange={(e) => setForm({ ...form, defaultSlaHours: Number(e.target.value) })}
-            />
-          </div>
-        </div>
+            <span>
+              <strong className="font-medium text-zinc-900">
+                Allow public employee registration
+              </strong>
+              <br />
+              Disabled by default. Self-registered users are strictly assigned the EMPLOYEE role.
+            </span>
+          </label>
 
-        <label className="flex items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-300">
-          <input
-            type="checkbox"
-            disabled={!isAdmin}
-            checked={form.allowPublicRegistration}
-            onChange={(e) =>
-              setForm({ ...form, allowPublicRegistration: e.target.checked })
-            }
-            className="mt-0.5 rounded border-zinc-700 text-emerald-400 focus:ring-emerald-500/30"
-          />
-          <span>
-            <strong className="text-zinc-100">Allow public employee registration</strong>
-            <br />
-            Disabled by default for security. Even when enabled, self-registered accounts are
-            strictly limited to the EMPLOYEE role.
-          </span>
-        </label>
-
-        {isAdmin && (
-          <div className="flex justify-end pt-2">
-            <button
-              type="submit"
-              disabled={saveMutation.isPending}
-              className="tf-btn-primary"
-            >
-              {saveMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              Save Settings
-            </button>
-          </div>
-        )}
-      </form>
+          {isAdmin && (
+            <div className="flex justify-end border-t border-zinc-100 pt-3">
+              <button
+                type="submit"
+                disabled={saveMutation.isPending}
+                className="tf-btn-primary"
+              >
+                {saveMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Save className="h-3.5 w-3.5" />
+                )}
+                Save changes
+              </button>
+            </div>
+          )}
+        </form>
+      </section>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
   Edit3,
@@ -18,7 +19,13 @@ import {
 import { toast } from 'sonner';
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
-import { ApprovalStatusBadge, PriorityBadge, StatusBadge } from '@/components/ui/Badge';
+import { Avatar } from '@/components/ui/Avatar';
+import {
+  ApprovalStatusBadge,
+  PriorityBadge,
+  StatusBadge,
+} from '@/components/ui/Badge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Modal } from '@/components/ui/Modal';
 import { PageLoader } from '@/components/ui/EmptyState';
 import {
@@ -27,7 +34,6 @@ import {
   formatDate,
   formatDateTime,
   formatRelative,
-  getInitials,
   isTaskOverdue,
 } from '@/utils/format';
 import type {
@@ -53,6 +59,7 @@ export function TaskDetailPage() {
   const [editingCommentText, setEditingCommentText] = useState('');
   const [decisionModal, setDecisionModal] = useState<DecisionModalType>(null);
   const [decisionNote, setDecisionNote] = useState('');
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editState, setEditState] = useState({
     title: '',
@@ -106,7 +113,7 @@ export function TaskDetailPage() {
   const submitMutation = useMutation({
     mutationFn: async () => api.post(`/tasks/${id}/submit`),
     onSuccess: () => {
-      toast.success('Task submitted for approval');
+      toast.success('Submitted for approval');
       invalidateAll();
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
@@ -125,6 +132,7 @@ export function TaskDetailPage() {
     mutationFn: async () => api.delete(`/tasks/${id}`),
     onSuccess: () => {
       toast.success('Task deleted');
+      setConfirmDeleteOpen(false);
       invalidateAll();
       navigate('/tasks');
     },
@@ -212,12 +220,12 @@ export function TaskDetailPage() {
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
 
-  if (isLoading) return <PageLoader label="Loading task details..." />;
+  if (isLoading) return <PageLoader label="Loading task..." />;
   if (error || !data) {
     return (
       <div className="tf-card p-8 text-center">
-        <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
-        <p className="mt-3 text-sm font-medium text-zinc-100">
+        <AlertTriangle className="mx-auto h-6 w-6 text-amber-600" />
+        <p className="mt-2.5 text-[13px] font-medium text-zinc-900">
           {extractErrorMessage(error, 'Task not found or access denied.')}
         </p>
         <Link to="/tasks" className="tf-btn-secondary mt-4">
@@ -230,11 +238,15 @@ export function TaskDetailPage() {
   const { task, approvals, comments, auditHistory } = data;
   const createdByUser = typeof task.createdBy === 'object' ? task.createdBy : null;
   const assignedToUser = typeof task.assignedTo === 'object' ? task.assignedTo : null;
-  const currentReviewer = typeof task.currentReviewerId === 'object' ? task.currentReviewerId : null;
+  const currentReviewer =
+    typeof task.currentReviewerId === 'object' ? task.currentReviewerId : null;
   const isOwner = createdByUser?.id === user?.id || assignedToUser?.id === user?.id;
-  const canEdit = user?.role === 'ADMIN' || (isOwner && ['DRAFT', 'CHANGES_REQUESTED'].includes(task.status));
-  const canDelete = user?.role === 'ADMIN' || (createdByUser?.id === user?.id && task.status === 'DRAFT');
-  const canSubmit = (user?.role === 'ADMIN' || isOwner) && ['DRAFT', 'CHANGES_REQUESTED'].includes(task.status);
+  const canEdit =
+    user?.role === 'ADMIN' || (isOwner && ['DRAFT', 'CHANGES_REQUESTED'].includes(task.status));
+  const canDelete =
+    user?.role === 'ADMIN' || (createdByUser?.id === user?.id && task.status === 'DRAFT');
+  const canSubmit =
+    (user?.role === 'ADMIN' || isOwner) && ['DRAFT', 'CHANGES_REQUESTED'].includes(task.status);
   const canReview =
     Boolean(activeApproval) &&
     (user?.role === 'ADMIN' || activeApproval?.reviewerId === user?.id);
@@ -262,31 +274,33 @@ export function TaskDetailPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb & Actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+    <div className="space-y-5">
+      {/* Top Title & Action Bar */}
+      <div className="flex flex-col gap-3 border-b border-zinc-200 pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3 min-w-0">
           <Link
             to="/tasks"
-            className="rounded-lg border border-zinc-800 bg-[#111114] p-2 text-zinc-400 hover:bg-zinc-900/60"
+            className="mt-0.5 rounded-md border border-zinc-200 bg-white p-1.5 text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
             aria-label="Back to tasks"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-medium text-zinc-400">{task.taskCode}</span>
+              <span className="font-mono text-[12px] text-zinc-500">{task.taskCode}</span>
               <StatusBadge status={task.status} />
               <PriorityBadge priority={task.priority} />
             </div>
-            <h2 className="mt-1 text-xl font-semibold text-zinc-100">{task.title}</h2>
+            <h2 className="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-zinc-900">
+              {task.title}
+            </h2>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {canEdit && (
             <button type="button" onClick={openEditModal} className="tf-btn-secondary">
-              <Edit3 className="h-4 w-4" />
+              <Edit3 className="h-3.5 w-3.5" />
               Edit
             </button>
           )}
@@ -294,18 +308,18 @@ export function TaskDetailPage() {
             <button
               type="button"
               disabled={submitMutation.isPending || !task.workflowId}
-              title={!task.workflowId ? 'Assign a workflow first via Edit' : undefined}
+              title={!task.workflowId ? 'Assign a workflow via Edit first' : undefined}
               onClick={() => submitMutation.mutate()}
               className="tf-btn-primary"
             >
               {submitMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : task.status === 'CHANGES_REQUESTED' ? (
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-3.5 w-3.5" />
               ) : (
-                <Send className="h-4 w-4" />
+                <Send className="h-3.5 w-3.5" />
               )}
-              {task.status === 'CHANGES_REQUESTED' ? 'Resubmit' : 'Submit for Approval'}
+              {task.status === 'CHANGES_REQUESTED' ? 'Resubmit' : 'Submit for approval'}
             </button>
           )}
           {task.status === 'APPROVED' && (user?.role === 'ADMIN' || isOwner) && (
@@ -313,35 +327,36 @@ export function TaskDetailPage() {
               type="button"
               onClick={() => completeMutation.mutate()}
               disabled={completeMutation.isPending}
-              className="tf-btn-navy"
+              className="tf-btn-primary"
             >
-              <CheckCircle2 className="h-4 w-4" />
-              Mark Completed
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Mark completed
             </button>
           )}
           {canDelete && (
             <button
               type="button"
-              onClick={() => {
-                if (confirm('Delete this task permanently?')) deleteMutation.mutate();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-[#111114] px-3 py-2 text-sm font-medium text-red-400 hover:bg-red-500/10"
+              onClick={() => setConfirmDeleteOpen(true)}
+              className="tf-btn-danger px-2.5"
+              title="Delete task"
+              aria-label="Delete task"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Reviewer Action Bar */}
+      {/* Reviewer Action Banner */}
       {canReview && activeApproval && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-amber-200">
-              Action Required — Stage {activeApproval.stageOrder}: {activeApproval.stageName}
+            <p className="text-[13px] font-semibold text-amber-900">
+              Pending your review — Stage {activeApproval.stageOrder}:{' '}
+              {activeApproval.stageName}
             </p>
-            <p className="text-xs text-amber-300">
-              SLA target: {formatDateTime(activeApproval.dueAt)} · Round{' '}
+            <p className="text-[12px] text-amber-800/90 tabular-nums">
+              SLA target {formatDateTime(activeApproval.dueAt)} · Round{' '}
               {activeApproval.submissionRound}
             </p>
           </div>
@@ -352,9 +367,9 @@ export function TaskDetailPage() {
                 setDecisionNote('');
                 setDecisionModal('approve');
               }}
-              className="tf-btn-success"
+              className="tf-btn-approve"
             >
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="h-3.5 w-3.5" />
               Approve
             </button>
             <button
@@ -363,10 +378,10 @@ export function TaskDetailPage() {
                 setDecisionNote('');
                 setDecisionModal('changes');
               }}
-              className="tf-btn-secondary border-orange-500/40 text-orange-300 hover:bg-orange-500/10"
+              className="tf-btn-secondary border-orange-200 text-orange-800 hover:bg-orange-50"
             >
-              <RotateCcw className="h-4 w-4" />
-              Request Changes
+              <RotateCcw className="h-3.5 w-3.5" />
+              Request changes
             </button>
             <button
               type="button"
@@ -376,326 +391,358 @@ export function TaskDetailPage() {
               }}
               className="tf-btn-danger"
             >
-              <XCircle className="h-4 w-4" />
+              <XCircle className="h-3.5 w-3.5" />
               Reject
             </button>
           </div>
         </div>
       )}
 
-      {/* Alerts for Rejected / Changes Requested */}
+      {/* Outcome Notices */}
       {task.status === 'REJECTED' && task.rejectionReason && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-red-300">
-            Rejection Reason
+        <div className="rounded-lg border border-red-200 bg-red-50/70 px-4 py-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-red-800">
+            Rejection reason
           </p>
-          <p className="mt-1 text-sm text-red-200">{task.rejectionReason}</p>
+          <p className="mt-1 text-[13px] text-red-900">{task.rejectionReason}</p>
         </div>
       )}
       {task.status === 'CHANGES_REQUESTED' && task.changesRequestedNote && (
-        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-orange-300">
-            Changes Requested
+        <div className="rounded-lg border border-orange-200 bg-orange-50/70 px-4 py-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-orange-800">
+            Changes requested
           </p>
-          <p className="mt-1 text-sm text-orange-200">{task.changesRequestedNote}</p>
+          <p className="mt-1 text-[13px] text-orange-900">{task.changesRequestedNote}</p>
         </div>
       )}
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left 2 cols */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Workflow Stepper */}
+      {/* Two-Column Linear / Pipefy Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+        {/* Primary Column */}
+        <div className="min-w-0 space-y-6">
+          {/* Pipefy-style Stage Pipeline */}
           {snapshotStages.length > 0 && (
-            <div className="tf-card p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    Workflow Progress — {task.workflowSnapshot?.workflowName}
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    Snapshot v{task.workflowSnapshot?.workflowVersion} · Captured{' '}
-                    {formatDate(task.workflowSnapshot?.capturedAt)} · Round {task.submissionRound}
-                  </p>
-                </div>
+            <section className="tf-card p-4">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-[13px] font-semibold text-zinc-900">
+                  {task.workflowSnapshot?.workflowName}
+                </h3>
+                <span className="text-[11px] text-zinc-500 tabular-nums">
+                  Snapshot v{task.workflowSnapshot?.workflowVersion} · Round{' '}
+                  {task.submissionRound} · Captured{' '}
+                  {formatDate(task.workflowSnapshot?.capturedAt)}
+                </span>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
                 {snapshotStages.map((stage) => {
                   const stageApproval = approvals.find(
                     (a) =>
-                      a.submissionRound === task.submissionRound && a.stageOrder === stage.order
+                      a.submissionRound === task.submissionRound &&
+                      a.stageOrder === stage.order
                   );
                   const isCurrent =
                     stage.order === task.currentStageOrder &&
                     ['PENDING_APPROVAL', 'IN_REVIEW'].includes(task.status);
-                  const statusLabel = stageApproval?.status ?? 'WAITING';
+                  const st = stageApproval?.status ?? 'WAITING';
                   return (
                     <div
                       key={stage.order}
                       className={cn(
-                        'rounded-lg border p-3.5',
-                        stageApproval?.status === 'APPROVED' &&
-                          'border-emerald-500/30 bg-emerald-500/[0.08]',
-                        stageApproval?.status === 'REJECTED' && 'border-red-500/30 bg-red-500/[0.08]',
-                        stageApproval?.status === 'CHANGES_REQUESTED' &&
-                          'border-orange-500/30 bg-orange-500/[0.08]',
-                        isCurrent && 'border-emerald-500/50 bg-emerald-500/10 ring-1 ring-emerald-500/20',
-                        !stageApproval && !isCurrent && 'border-zinc-800 bg-zinc-900/50'
+                        'rounded-md border p-3',
+                        st === 'APPROVED' && 'border-emerald-200 bg-emerald-50/40',
+                        st === 'REJECTED' && 'border-red-200 bg-red-50/40',
+                        st === 'CHANGES_REQUESTED' && 'border-orange-200 bg-orange-50/40',
+                        isCurrent && 'border-blue-300 bg-blue-50/50',
+                        !stageApproval && !isCurrent && 'border-zinc-200 bg-zinc-50/60'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase text-zinc-400">
-                          Stage {stage.order}
+                        <span className="text-[11px] font-medium text-zinc-500 tabular-nums">
+                          Stage {stage.order} · {stage.slaHours}h SLA
                         </span>
-                        <span
-                          className={cn(
-                            'text-[11px] font-semibold',
-                            statusLabel === 'APPROVED' && 'text-emerald-300',
-                            statusLabel === 'REJECTED' && 'text-red-300',
-                            statusLabel === 'CHANGES_REQUESTED' && 'text-orange-300',
-                            statusLabel === 'PENDING' && 'text-emerald-300',
-                            statusLabel === 'WAITING' && 'text-zinc-500'
-                          )}
-                        >
-                          {statusLabel.replace('_', ' ')}
+                        {st === 'APPROVED' ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <span
+                            className={cn(
+                              'text-[10px] font-semibold uppercase tracking-wide',
+                              st === 'REJECTED' && 'text-red-700',
+                              st === 'CHANGES_REQUESTED' && 'text-orange-700',
+                              st === 'PENDING' && 'text-blue-700',
+                              st === 'WAITING' && 'text-zinc-400'
+                            )}
+                          >
+                            {st.replace('_', ' ')}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-[13px] font-medium text-zinc-900">
+                        {stage.name}
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-1.5">
+                        <Avatar name={stage.approverName} size="xs" />
+                        <span className="truncate text-[11px] text-zinc-600">
+                          {stage.approverName}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm font-medium text-zinc-100">{stage.name}</p>
-                      <p className="mt-0.5 text-xs text-zinc-400">{stage.approverName}</p>
                       {stageApproval?.comment && (
-                        <p className="mt-2 rounded bg-zinc-900/80 px-2 py-1 text-xs text-zinc-300 border border-zinc-800/70">
-                          “{stageApproval.comment}”
+                        <p className="mt-2 rounded border border-zinc-200/80 bg-white px-2 py-1 text-[11px] text-zinc-700">
+                          {stageApproval.comment}
                         </p>
                       )}
                     </div>
                   );
                 })}
               </div>
-            </div>
+            </section>
           )}
 
           {/* Description */}
-          <div className="tf-card p-5">
-            <h3 className="text-sm font-semibold text-zinc-100">Description</h3>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">
-              {task.description}
-            </p>
-            {task.tags?.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {task.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md bg-zinc-800/80 px-2 py-0.5 text-xs font-medium text-zinc-400"
-                  >
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+          <section className="space-y-2">
+            <h3 className="text-[13px] font-semibold text-zinc-900">Description</h3>
+            <div className="tf-card p-4">
+              <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-zinc-700">
+                {task.description}
+              </p>
+              {task.tags?.length > 0 && (
+                <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-zinc-100 pt-3">
+                  {task.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[11px] text-zinc-600"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
 
-          {/* Comments */}
-          <div className="tf-card p-5">
-            <div className="mb-4 flex items-center gap-2">
+          {/* Comments Thread */}
+          <section className="space-y-3">
+            <div className="flex items-center gap-1.5">
               <MessageSquare className="h-4 w-4 text-zinc-400" />
-              <h3 className="text-sm font-semibold text-zinc-100">
+              <h3 className="text-[13px] font-semibold text-zinc-900">
                 Discussion ({comments.length})
               </h3>
             </div>
 
-            <div className="space-y-4">
-              {comments.length === 0 ? (
-                <p className="text-sm text-zinc-500">
-                  No comments yet. Start the discussion below.
-                </p>
-              ) : (
-                comments.map((c) => {
-                  const isAuthor = c.author?.id === user?.id || user?.role === 'ADMIN';
-                  const isEditing = editingCommentId === c.id;
-                  return (
-                    <div key={c.id} className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-xs font-semibold text-emerald-300 uppercase">
-                        {getInitials(c.author?.name)}
-                      </div>
-                      <div className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="font-semibold text-zinc-100">{c.author?.name}</span>
-                            <span className="text-zinc-500">
-                              {formatRelative(c.createdAt)}
-                              {c.editedAt ? ' (edited)' : ''}
-                            </span>
-                          </div>
-                          {isAuthor && !isEditing && (
-                            <div className="flex items-center gap-2 text-[11px]">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingCommentId(c.id);
-                                  setEditingCommentText(c.content);
-                                }}
-                                className="text-zinc-400 hover:text-zinc-100"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteCommentMutation.mutate(c.id)}
-                                className="text-red-400 hover:text-red-300"
-                              >
-                                Delete
-                              </button>
+            <div className="tf-card overflow-hidden">
+              <div className="divide-y divide-zinc-100">
+                {comments.length === 0 ? (
+                  <p className="px-4 py-6 text-[13px] text-zinc-400">
+                    No comments yet. Add a note below for reviewers or teammates.
+                  </p>
+                ) : (
+                  comments.map((c) => {
+                    const isAuthor = c.author?.id === user?.id || user?.role === 'ADMIN';
+                    const isEditing = editingCommentId === c.id;
+                    return (
+                      <div key={c.id} className="flex gap-3 px-4 py-3">
+                        <Avatar name={c.author?.name} size="md" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                              <span className="font-semibold text-zinc-900">
+                                {c.author?.name}
+                              </span>
+                              <span className="text-zinc-400">
+                                {formatRelative(c.createdAt)}
+                                {c.editedAt ? ' (edited)' : ''}
+                              </span>
                             </div>
+                            {isAuthor && !isEditing && (
+                              <div className="flex items-center gap-2 text-[11px]">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingCommentId(c.id);
+                                    setEditingCommentText(c.content);
+                                  }}
+                                  className="text-zinc-500 hover:text-zinc-900"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteCommentMutation.mutate(c.id)}
+                                  className="text-red-600 hover:text-red-700"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                          {isEditing ? (
+                            <div className="mt-2 space-y-2">
+                              <textarea
+                                rows={2}
+                                value={editingCommentText}
+                                onChange={(e) => setEditingCommentText(e.target.value)}
+                                className="tf-input"
+                              />
+                              <div className="flex gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    editCommentMutation.mutate({
+                                      commentId: c.id,
+                                      content: editingCommentText,
+                                    })
+                                  }
+                                  className="tf-btn-primary py-1 text-[12px]"
+                                >
+                                  Save
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingCommentId(null)}
+                                  className="tf-btn-secondary py-1 text-[12px]"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-zinc-700">
+                              {c.content}
+                            </p>
                           )}
                         </div>
-                        {isEditing ? (
-                          <div className="mt-2 space-y-2">
-                            <textarea
-                              rows={2}
-                              value={editingCommentText}
-                              onChange={(e) => setEditingCommentText(e.target.value)}
-                              className="tf-input"
-                            />
-                            <div className="flex gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  editCommentMutation.mutate({
-                                    commentId: c.id,
-                                    content: editingCommentText,
-                                  })
-                                }
-                                className="tf-btn-primary py-1 text-xs"
-                              >
-                                Save
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingCommentId(null)}
-                                className="tf-btn-secondary py-1 text-xs"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-300">
-                            {c.content}
-                          </p>
-                        )}
                       </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            <form
-              className="mt-5 flex flex-col gap-2 border-t border-zinc-800/70 pt-4 sm:flex-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!commentText.trim()) return;
-                addCommentMutation.mutate(commentText.trim());
-              }}
-            >
-              <input
-                type="text"
-                placeholder="Write a comment..."
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                className="tf-input flex-1"
-              />
-              <button
-                type="submit"
-                disabled={addCommentMutation.isPending || !commentText.trim()}
-                className="tf-btn-navy"
-              >
-                {addCommentMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
+                    );
+                  })
                 )}
-                Post
-              </button>
-            </form>
-          </div>
+              </div>
+
+              <form
+                className="flex flex-col gap-2 border-t border-zinc-200 bg-zinc-50/60 p-3 sm:flex-row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!commentText.trim()) return;
+                  addCommentMutation.mutate(commentText.trim());
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder="Write a comment..."
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  className="tf-input flex-1"
+                />
+                <button
+                  type="submit"
+                  disabled={addCommentMutation.isPending || !commentText.trim()}
+                  className="tf-btn-primary"
+                >
+                  {addCommentMutation.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  Comment
+                </button>
+              </form>
+            </div>
+          </section>
         </div>
 
-        {/* Right Metadata Column */}
-        <div className="space-y-6">
-          <div className="tf-card p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-zinc-100">Task Details</h3>
-            <dl className="space-y-3 text-sm">
-              <div className="flex justify-between gap-2">
-                <dt className="text-zinc-400">Created by</dt>
-                <dd className="font-medium text-zinc-100 text-right">
-                  {createdByUser?.name ?? '—'}
+        {/* Right Metadata Rail */}
+        <aside className="space-y-5">
+          <div className="tf-card p-4">
+            <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">
+              Properties
+            </h3>
+            <dl className="space-y-2.5 text-[13px]">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Status</dt>
+                <dd><StatusBadge status={task.status} /></dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Priority</dt>
+                <dd><PriorityBadge priority={task.priority} /></dd>
+              </div>
+              <div className="border-t border-zinc-100 pt-2.5 flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Created by</dt>
+                <dd className="flex items-center gap-1.5 font-medium text-zinc-900">
+                  <Avatar name={createdByUser?.name} size="xs" />
+                  <span>{createdByUser?.name ?? '—'}</span>
                 </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-zinc-400">Assigned to</dt>
-                <dd className="font-medium text-zinc-100 text-right">
-                  {assignedToUser?.name ?? '—'}
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Assignee</dt>
+                <dd className="flex items-center gap-1.5 font-medium text-zinc-900">
+                  <Avatar name={assignedToUser?.name} size="xs" />
+                  <span>{assignedToUser?.name ?? '—'}</span>
                 </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-zinc-400">Current reviewer</dt>
-                <dd className="font-medium text-zinc-100 text-right">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Current reviewer</dt>
+                <dd className="font-medium text-zinc-900">
                   {currentReviewer?.name ?? '—'}
                 </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-zinc-400">Deadline</dt>
+              <div className="border-t border-zinc-100 pt-2.5 flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Deadline</dt>
                 <dd
                   className={cn(
-                    'flex items-center gap-1 font-medium',
-                    overdue ? 'text-red-400' : 'text-zinc-100'
+                    'flex items-center gap-1 text-[12px] font-medium tabular-nums',
+                    overdue ? 'text-red-600' : 'text-zinc-800'
                   )}
                 >
                   <Calendar className="h-3.5 w-3.5" />
                   {formatDate(task.deadline)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-zinc-400">Created</dt>
-                <dd className="text-zinc-300">{formatDate(task.createdAt)}</dd>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-zinc-500">Created</dt>
+                <dd className="text-[12px] text-zinc-600 tabular-nums">
+                  {formatDate(task.createdAt)}
+                </dd>
               </div>
               {task.submittedAt && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-zinc-400">Submitted</dt>
-                  <dd className="text-zinc-300">{formatDate(task.submittedAt)}</dd>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-zinc-500">Submitted</dt>
+                  <dd className="text-[12px] text-zinc-600 tabular-nums">
+                    {formatDate(task.submittedAt)}
+                  </dd>
                 </div>
               )}
               {task.completedAt && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-zinc-400">Completed</dt>
-                  <dd className="text-zinc-300">{formatDate(task.completedAt)}</dd>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-zinc-500">Completed</dt>
+                  <dd className="text-[12px] text-zinc-600 tabular-nums">
+                    {formatDate(task.completedAt)}
+                  </dd>
                 </div>
               )}
             </dl>
           </div>
 
           {/* Approval History */}
-          <div className="tf-card p-5">
-            <h3 className="mb-3 text-sm font-semibold text-zinc-100">Approval History</h3>
+          <div className="tf-card p-4">
+            <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-zinc-500">
+              Approval history
+            </h3>
             {approvals.length === 0 ? (
-              <p className="text-xs text-zinc-500">Not yet submitted for approval.</p>
+              <p className="text-[12px] text-zinc-400">Not submitted yet.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {approvals.map((a) => (
                   <div
                     key={a.id}
-                    className="rounded-lg border border-zinc-800 p-3 text-xs space-y-1"
+                    className="rounded-md border border-zinc-200 bg-zinc-50/50 p-2.5 text-[12px] space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-zinc-100">
-                        R{a.submissionRound} · S{a.stageOrder} {a.stageName}
+                      <span className="font-medium text-zinc-900">
+                        R{a.submissionRound} · {a.stageName}
                       </span>
                       <ApprovalStatusBadge status={a.status} />
                     </div>
-                    <p className="text-zinc-400">Reviewer: {a.reviewer?.name ?? '—'}</p>
-                    {a.comment && <p className="text-zinc-300 italic">“{a.comment}”</p>}
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-zinc-500">{a.reviewer?.name ?? '—'}</p>
+                    {a.comment && <p className="text-zinc-700">{a.comment}</p>}
+                    <p className="text-[11px] text-zinc-400 tabular-nums">
                       {a.decidedAt
                         ? `Decided ${formatDateTime(a.decidedAt)}`
                         : `Due ${formatDateTime(a.dueAt)}`}
@@ -707,20 +754,22 @@ export function TaskDetailPage() {
           </div>
 
           {/* Activity Timeline */}
-          <div className="tf-card p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-zinc-400" />
-              <h3 className="text-sm font-semibold text-zinc-100">Activity Timeline</h3>
+          <div className="tf-card p-4">
+            <div className="mb-3 flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-zinc-400" />
+              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-500">
+                Activity
+              </h3>
             </div>
             {auditHistory.length === 0 ? (
-              <p className="text-xs text-zinc-500">No events logged.</p>
+              <p className="text-[12px] text-zinc-400">No events logged.</p>
             ) : (
-              <ol className="space-y-3 border-l border-zinc-800 pl-3">
+              <ol className="space-y-3 border-l border-zinc-200 pl-3">
                 {auditHistory.map((log) => (
-                  <li key={log.id} className="relative text-xs">
-                    <span className="absolute -left-[17px] top-1.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#111114]" />
-                    <p className="text-zinc-300">{log.summary}</p>
-                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                  <li key={log.id} className="relative text-[12px]">
+                    <span className="absolute -left-[16.5px] top-1.5 h-1.5 w-1.5 rounded-full bg-zinc-400 ring-2 ring-white" />
+                    <p className="text-zinc-700 leading-snug">{log.summary}</p>
+                    <p className="mt-0.5 text-[11px] text-zinc-400">
                       {formatRelative(log.createdAt)}
                     </p>
                   </li>
@@ -728,19 +777,19 @@ export function TaskDetailPage() {
               </ol>
             )}
           </div>
-        </div>
+        </aside>
       </div>
 
-      {/* Decision Modal */}
+      {/* Decision Dialog */}
       <Modal
         open={Boolean(decisionModal)}
         onClose={() => setDecisionModal(null)}
         title={
           decisionModal === 'approve'
-            ? 'Approve Stage'
+            ? 'Approve stage'
             : decisionModal === 'reject'
-              ? 'Reject Request'
-              : 'Request Changes'
+              ? 'Reject request'
+              : 'Request changes'
         }
         description={
           activeApproval
@@ -751,8 +800,11 @@ export function TaskDetailPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if ((decisionModal === 'reject' || decisionModal === 'changes') && decisionNote.trim().length < 5) {
-              toast.error('Please provide at least 5 characters explaining your decision.');
+            if (
+              (decisionModal === 'reject' || decisionModal === 'changes') &&
+              decisionNote.trim().length < 5
+            ) {
+              toast.error('Please enter at least 5 characters explaining your decision.');
               return;
             }
             decisionMutation.mutate({ type: decisionModal, note: decisionNote });
@@ -762,10 +814,10 @@ export function TaskDetailPage() {
           <div>
             <label className="tf-label">
               {decisionModal === 'approve'
-                ? 'Approval Comment (optional)'
+                ? 'Comment (optional)'
                 : decisionModal === 'reject'
-                  ? 'Rejection Reason *'
-                  : 'Requested Changes *'}
+                  ? 'Rejection reason *'
+                  : 'Requested changes *'}
             </label>
             <textarea
               rows={4}
@@ -774,13 +826,13 @@ export function TaskDetailPage() {
               placeholder={
                 decisionModal === 'approve'
                   ? 'Optional notes for the next reviewer or requester...'
-                  : 'Explain clearly so the requester knows what to address...'
+                  : 'Explain clearly what needs to be revised...'
               }
               className="tf-input"
               required={decisionModal !== 'approve'}
             />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-3">
             <button
               type="button"
               onClick={() => setDecisionModal(null)}
@@ -793,21 +845,21 @@ export function TaskDetailPage() {
               disabled={decisionMutation.isPending}
               className={
                 decisionModal === 'approve'
-                  ? 'tf-btn-success'
+                  ? 'tf-btn-approve'
                   : decisionModal === 'reject'
-                    ? 'tf-btn-danger'
-                    : 'tf-btn-navy'
+                    ? 'tf-btn-danger-solid'
+                    : 'tf-btn-primary'
               }
             >
-              {decisionMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm
+              {decisionMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Confirm decision
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Edit Task Modal */}
-      <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Edit Task" size="lg">
+      {/* Edit Task Dialog */}
+      <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Edit task" size="lg">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -834,11 +886,11 @@ export function TaskDetailPage() {
               required
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="tf-label">Priority</label>
               <select
-                className="tf-input"
+                className="tf-select"
                 value={editState.priority}
                 onChange={(e) =>
                   setEditState({ ...editState, priority: e.target.value as TaskPriority })
@@ -861,11 +913,11 @@ export function TaskDetailPage() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="tf-label">Assigned To</label>
+              <label className="tf-label">Assignee</label>
               <select
-                className="tf-input"
+                className="tf-select"
                 value={editState.assignedTo}
                 onChange={(e) => setEditState({ ...editState, assignedTo: e.target.value })}
               >
@@ -879,7 +931,7 @@ export function TaskDetailPage() {
             <div>
               <label className="tf-label">Workflow</label>
               <select
-                className="tf-input"
+                className="tf-select"
                 value={editState.workflowId}
                 onChange={(e) => setEditState({ ...editState, workflowId: e.target.value })}
               >
@@ -892,7 +944,7 @@ export function TaskDetailPage() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-200 pt-3.5">
             <button
               type="button"
               onClick={() => setEditOpen(false)}
@@ -905,12 +957,23 @@ export function TaskDetailPage() {
               disabled={updateMutation.isPending}
               className="tf-btn-primary"
             >
-              {updateMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save Changes
+              {updateMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Save changes
             </button>
           </div>
         </form>
       </Modal>
+
+      {/* Proper Confirmation Dialog (replaces window.confirm) */}
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        onConfirm={() => deleteMutation.mutate()}
+        title="Delete task"
+        description={`Are you sure you want to permanently delete "${task.title}" (${task.taskCode})? Associated approvals and comments will also be removed.`}
+        confirmLabel="Delete task"
+        loading={deleteMutation.isPending}
+      />
     </div>
   );
 }

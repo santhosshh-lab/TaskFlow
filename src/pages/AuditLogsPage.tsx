@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { History, Search } from 'lucide-react';
 import { api } from '@/services/api';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, PageLoader } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
 import { RoleBadge } from '@/components/ui/Badge';
@@ -31,17 +32,22 @@ export function AuditLogsPage() {
   const meta = data?.meta;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-semibold text-zinc-100">Audit Logs</h2>
-        <p className="text-sm text-zinc-400">
-          Immutable organization record of user, workflow, task, and approval transitions.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Audit logs"
+        description="Append-only record of user, workflow, task, and approval events."
+        meta={
+          meta ? (
+            <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums">
+              {meta.total}
+            </span>
+          ) : null
+        }
+      />
 
-      <div className="tf-card p-4 flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 p-2.5 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
             placeholder="Search actor, action, or event summary..."
@@ -50,7 +56,7 @@ export function AuditLogsPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="tf-input pl-9"
+            className="tf-input pl-8"
           />
         </div>
         <select
@@ -59,9 +65,9 @@ export function AuditLogsPage() {
             setEntityType(e.target.value);
             setPage(1);
           }}
-          className="tf-input sm:w-48"
+          className="tf-select sm:w-44"
         >
-          <option value="">All Entities</option>
+          <option value="">All entities</option>
           <option value="TASK">Task</option>
           <option value="APPROVAL">Approval</option>
           <option value="WORKFLOW">Workflow</option>
@@ -71,47 +77,51 @@ export function AuditLogsPage() {
       </div>
 
       {isLoading ? (
-        <PageLoader label="Loading audit trail..." />
+        <PageLoader label="Loading audit log..." />
       ) : logs.length === 0 ? (
         <EmptyState
           icon={History}
           title="No audit events found"
-          description="Try broadening your search criteria."
+          description="Try broadening your search or clearing the entity filter."
         />
       ) : (
         <div className="tf-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <table className="w-full min-w-[820px] border-collapse">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3">Timestamp</th>
-                  <th className="px-4 py-3">Actor</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">Entity</th>
-                  <th className="px-4 py-3">Summary</th>
+                  <th className="tf-table-th w-[180px]">Timestamp</th>
+                  <th className="tf-table-th w-[170px]">Actor</th>
+                  <th className="tf-table-th w-[190px]">Action</th>
+                  <th className="tf-table-th w-[100px]">Entity</th>
+                  <th className="tf-table-th">Summary</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
+              <tbody className="divide-y divide-zinc-100">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-900/50">
-                    <td className="px-4 py-3 text-xs text-zinc-400 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-zinc-50/70">
+                    <td className="tf-table-td font-mono text-[11px] text-zinc-500 whitespace-nowrap tabular-nums">
                       {formatDateTime(log.createdAt)}
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-zinc-100">{log.actorName}</p>
-                      <div className="mt-0.5 flex items-center gap-1.5">
-                        <RoleBadge role={log.actorRole as Role} className="text-[10px] py-0" />
+                    <td className="tf-table-td">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-medium text-zinc-900">
+                          {log.actorName}
+                        </span>
+                        <RoleBadge role={log.actorRole as Role} className="text-[9px]" />
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-md bg-zinc-800/80 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-300">
+                    <td className="tf-table-td">
+                      <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[11px] text-zinc-700">
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-zinc-400">
+                    <td className="tf-table-td text-[12px] font-medium text-zinc-600">
                       {log.entityType}
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-300 max-w-md">{log.summary}</td>
+                    <td className="tf-table-td max-w-md text-[12px] text-zinc-700">
+                      {log.summary}
+                    </td>
                   </tr>
                 ))}
               </tbody>

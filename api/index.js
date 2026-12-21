@@ -2141,7 +2141,10 @@ var listTasks = asyncHandler(async (req, res) => {
       { "workflowSnapshot.stages.approverId": uid }
     ];
   }
-  if (status) filter.status = status;
+  if (status) {
+    const statuses = status.split(",").map((s) => s.trim()).filter(Boolean);
+    filter.status = statuses.length === 1 ? statuses[0] : { $in: statuses };
+  }
   if (priority) filter.priority = priority;
   if (assignedTo) filter.assignedTo = new mongoose13.Types.ObjectId(assignedTo);
   if (workflowId) filter.workflowId = new mongoose13.Types.ObjectId(workflowId);
@@ -3052,7 +3055,10 @@ var updateTaskSchema = z2.object({
 }).refine((v) => Object.keys(v).length > 0, "At least one field must be provided");
 var taskQuerySchema = z2.object({
   search: z2.string().trim().max(120).optional(),
-  status: z2.enum(TASK_STATUSES).optional(),
+  status: z2.string().trim().refine(
+    (val) => val.split(",").every((s) => TASK_STATUSES.includes(s.trim())),
+    "Invalid status filter"
+  ).optional(),
   priority: z2.enum(TASK_PRIORITIES).optional(),
   assignedTo: objectIdSchema.optional(),
   workflowId: objectIdSchema.optional(),

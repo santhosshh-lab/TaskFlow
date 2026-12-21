@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -64,13 +64,14 @@ const KANBAN_COLUMNS: TaskStatus[] = [
 export function TasksPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
 
   const [view, setView] = useState<'table' | 'kanban'>('table');
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
-  const [priority, setPriority] = useState('');
-  const [workflowId, setWorkflowId] = useState('');
-  const [overdueOnly, setOverdueOnly] = useState(false);
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
+  const [status, setStatus] = useState(searchParams.get('status') ?? '');
+  const [priority, setPriority] = useState(searchParams.get('priority') ?? '');
+  const [workflowId, setWorkflowId] = useState(searchParams.get('workflowId') ?? '');
+  const [overdueOnly, setOverdueOnly] = useState(searchParams.get('overdueOnly') === 'true');
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
@@ -275,6 +276,8 @@ export function TasksPage() {
             className="tf-input"
           >
             <option value="">All Statuses</option>
+            <option value="PENDING_APPROVAL,IN_REVIEW">Pending &amp; In Review</option>
+            <option value="APPROVED,COMPLETED">Approved &amp; Completed</option>
             {KANBAN_COLUMNS.map((st) => (
               <option key={st} value={st}>
                 {STATUS_META[st].label}

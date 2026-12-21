@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
@@ -30,9 +30,14 @@ const STATUS_TABS = [
 export function ApprovalsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
 
-  const [statusFilter, setStatusFilter] = useState('PENDING');
-  const [scope, setScope] = useState<'mine' | 'all'>('mine');
+  const initialStatus = searchParams.get('status') ?? 'PENDING';
+  const initialScope =
+    user?.role === 'ADMIN' && searchParams.get('scope') === 'all' ? 'all' : 'mine';
+
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
+  const [scope, setScope] = useState<'mine' | 'all'>(initialScope);
   const [activeAction, setActiveAction] = useState<{
     record: ApprovalRecord;
     type: 'approve' | 'reject' | 'changes';

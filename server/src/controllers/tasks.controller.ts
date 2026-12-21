@@ -93,7 +93,13 @@ export const listTasks = asyncHandler(async (req: AuthenticatedRequest, res: Res
     ];
   }
 
-  if (status) filter.status = status;
+  if (status) {
+    const statuses = status
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    filter.status = statuses.length === 1 ? statuses[0] : { $in: statuses };
+  }
   if (priority) filter.priority = priority;
   if (assignedTo) filter.assignedTo = new mongoose.Types.ObjectId(assignedTo);
   if (workflowId) filter.workflowId = new mongoose.Types.ObjectId(workflowId);

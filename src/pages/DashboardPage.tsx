@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   Bell,
   CheckCircle2,
   ClipboardCheck,
@@ -36,6 +37,7 @@ interface StatTileProps {
   value: number | string;
   sublabel?: string;
   icon: React.ComponentType<{ className?: string }>;
+  to: string;
   tone?: 'zinc' | 'emerald' | 'amber' | 'sky' | 'red';
   delay?: number;
 }
@@ -48,27 +50,31 @@ const TONE_MAP = {
   red: 'border-red-500/25 bg-red-500/10 text-red-400',
 };
 
-function StatTile({ label, value, sublabel, icon: Icon, tone = 'emerald', delay = 0 }: StatTileProps) {
+function StatTile({ label, value, sublabel, icon: Icon, to, tone = 'emerald', delay = 0 }: StatTileProps) {
   return (
-    <div
-      className="tf-card-interactive p-5 animate-fade-up"
+    <Link
+      to={to}
+      className="group tf-card-interactive block p-5 animate-fade-up focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">{label}</p>
+          <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500 transition-colors group-hover:text-zinc-300">
+            {label}
+            <ArrowUpRight className="h-3 w-3 opacity-0 transition-all duration-150 -translate-x-0.5 translate-y-0.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 text-emerald-400" />
+          </p>
           <p className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 tabular-nums">
             {value}
           </p>
           {sublabel && <p className="mt-1 text-xs text-zinc-500">{sublabel}</p>}
         </div>
         <div
-          className={`flex h-10 w-10 items-center justify-center rounded-lg border ${TONE_MAP[tone]}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${TONE_MAP[tone]}`}
         >
           <Icon className="h-5 w-5" />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -169,30 +175,30 @@ export function DashboardPage() {
       {/* Role-Specific KPI Tiles (staggered fade-up) */}
       {role === 'ADMIN' && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <StatTile label="Total Users" value={metrics.totalUsers ?? 0} sublabel={`${metrics.activeUsers ?? 0} active accounts`} icon={Users} tone="zinc" delay={0} />
-          <StatTile label="Total Tasks" value={metrics.totalTasks ?? 0} sublabel="Across all workflows" icon={FileText} tone="sky" delay={45} />
-          <StatTile label="Pending Approvals" value={metrics.pendingApprovals ?? 0} sublabel="Awaiting reviewer decision" icon={Clock} tone="amber" delay={90} />
-          <StatTile label="Completed / Approved" value={metrics.completedTasks ?? 0} sublabel="Cleared all stages" icon={CheckCircle2} tone="emerald" delay={135} />
-          <StatTile label="Rejected Tasks" value={metrics.rejectedTasks ?? 0} sublabel="Closed with reason" icon={XCircle} tone="red" delay={180} />
-          <StatTile label="Overdue Tasks" value={metrics.overdueTasks ?? 0} sublabel="Past target deadline" icon={AlertTriangle} tone="red" delay={225} />
+          <StatTile to="/users" label="Total Users" value={metrics.totalUsers ?? 0} sublabel={`${metrics.activeUsers ?? 0} active accounts`} icon={Users} tone="zinc" delay={0} />
+          <StatTile to="/tasks" label="Total Tasks" value={metrics.totalTasks ?? 0} sublabel="Across all workflows" icon={FileText} tone="sky" delay={45} />
+          <StatTile to="/approvals?status=PENDING&scope=all" label="Pending Approvals" value={metrics.pendingApprovals ?? 0} sublabel="Awaiting reviewer decision" icon={Clock} tone="amber" delay={90} />
+          <StatTile to="/tasks?status=APPROVED,COMPLETED" label="Completed / Approved" value={metrics.completedTasks ?? 0} sublabel="Cleared all stages" icon={CheckCircle2} tone="emerald" delay={135} />
+          <StatTile to="/tasks?status=REJECTED" label="Rejected Tasks" value={metrics.rejectedTasks ?? 0} sublabel="Closed with reason" icon={XCircle} tone="red" delay={180} />
+          <StatTile to="/tasks?overdueOnly=true" label="Overdue Tasks" value={metrics.overdueTasks ?? 0} sublabel="Past target deadline" icon={AlertTriangle} tone="red" delay={225} />
         </div>
       )}
 
       {role === 'REVIEWER' && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatTile label="Pending Approvals" value={metrics.pendingApprovals ?? 0} sublabel="In your review inbox" icon={Clock} tone="amber" delay={0} />
-          <StatTile label="Approved Requests" value={metrics.approvedRequests ?? 0} sublabel="Signed off by you" icon={CheckCircle2} tone="emerald" delay={50} />
-          <StatTile label="Changes Requested" value={metrics.changesRequested ?? 0} sublabel="Returned for revision" icon={FileText} tone="sky" delay={100} />
-          <StatTile label="Rejected Requests" value={metrics.rejectedRequests ?? 0} sublabel="Declined with reason" icon={XCircle} tone="red" delay={150} />
+          <StatTile to="/approvals?status=PENDING" label="Pending Approvals" value={metrics.pendingApprovals ?? 0} sublabel="In your review inbox" icon={Clock} tone="amber" delay={0} />
+          <StatTile to="/approvals?status=APPROVED" label="Approved Requests" value={metrics.approvedRequests ?? 0} sublabel="Signed off by you" icon={CheckCircle2} tone="emerald" delay={50} />
+          <StatTile to="/approvals?status=CHANGES_REQUESTED" label="Changes Requested" value={metrics.changesRequested ?? 0} sublabel="Returned for revision" icon={FileText} tone="sky" delay={100} />
+          <StatTile to="/approvals?status=REJECTED" label="Rejected Requests" value={metrics.rejectedRequests ?? 0} sublabel="Declined with reason" icon={XCircle} tone="red" delay={150} />
         </div>
       )}
 
       {role === 'EMPLOYEE' && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatTile label="My Tasks" value={metrics.myTasks ?? 0} sublabel="Created or assigned to you" icon={FileText} tone="zinc" delay={0} />
-          <StatTile label="Pending Approval" value={metrics.pendingTasks ?? 0} sublabel="Currently in review" icon={Clock} tone="amber" delay={50} />
-          <StatTile label="Completed" value={metrics.completedTasks ?? 0} sublabel="Approved or closed" icon={CheckCircle2} tone="emerald" delay={100} />
-          <StatTile label="Overdue" value={metrics.overdueTasks ?? 0} sublabel={`${metrics.changesRequested ?? 0} awaiting revisions`} icon={AlertTriangle} tone="red" delay={150} />
+          <StatTile to="/tasks" label="My Tasks" value={metrics.myTasks ?? 0} sublabel="Created or assigned to you" icon={FileText} tone="zinc" delay={0} />
+          <StatTile to="/tasks?status=PENDING_APPROVAL,IN_REVIEW" label="Pending Approval" value={metrics.pendingTasks ?? 0} sublabel="Currently in review" icon={Clock} tone="amber" delay={50} />
+          <StatTile to="/tasks?status=APPROVED,COMPLETED" label="Completed" value={metrics.completedTasks ?? 0} sublabel="Approved or closed" icon={CheckCircle2} tone="emerald" delay={100} />
+          <StatTile to="/tasks?overdueOnly=true" label="Overdue" value={metrics.overdueTasks ?? 0} sublabel={`${metrics.changesRequested ?? 0} awaiting revisions`} icon={AlertTriangle} tone="red" delay={150} />
         </div>
       )}
 

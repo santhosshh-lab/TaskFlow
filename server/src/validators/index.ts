@@ -99,7 +99,17 @@ export const updateTaskSchema = z
 
 export const taskQuerySchema = z.object({
   search: z.string().trim().max(120).optional(),
-  status: z.enum(TASK_STATUSES).optional(),
+  status: z
+    .string()
+    .trim()
+    .refine(
+      (val) =>
+        val
+          .split(',')
+          .every((s) => (TASK_STATUSES as readonly string[]).includes(s.trim())),
+      'Invalid status filter'
+    )
+    .optional(),
   priority: z.enum(TASK_PRIORITIES).optional(),
   assignedTo: objectIdSchema.optional(),
   workflowId: objectIdSchema.optional(),

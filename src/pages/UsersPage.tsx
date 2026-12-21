@@ -102,8 +102,8 @@ export function UsersPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-navy-900">User Management</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-xl font-semibold text-zinc-100">User Management</h2>
+          <p className="text-sm text-zinc-400">
             Provision accounts, assign roles, and manage active organization access.
           </p>
         </div>
@@ -115,7 +115,7 @@ export function UsersPage() {
 
       <div className="tf-card p-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
             placeholder="Search by name, email, department..."
@@ -142,7 +142,7 @@ export function UsersPage() {
         <div className="tf-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="px-4 py-3">User</th>
                   <th className="px-4 py-3">Role</th>
@@ -152,17 +152,17 @@ export function UsersPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800/70">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/70">
+                  <tr key={u.id} className="hover:bg-zinc-900/60">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-100 text-xs font-semibold text-navy-900 uppercase">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-zinc-100 uppercase">
                           {getInitials(u.name)}
                         </div>
                         <div>
-                          <p className="font-medium text-navy-900">{u.name}</p>
-                          <p className="text-xs text-slate-500">{u.email}</p>
+                          <p className="font-medium text-zinc-100">{u.name}</p>
+                          <p className="text-xs text-zinc-400">{u.email}</p>
                         </div>
                       </div>
                     </td>
@@ -170,16 +170,16 @@ export function UsersPage() {
                       <RoleBadge role={u.role} />
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="text-slate-800">{u.department}</p>
-                      <p className="text-xs text-slate-400">{u.jobTitle}</p>
+                      <p className="text-zinc-200">{u.department}</p>
+                      <p className="text-xs text-zinc-500">{u.jobTitle}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <span
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
                           u.isActive
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                            : 'border-red-200 bg-red-50 text-red-700'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                            : 'border-red-500/30 bg-red-500/10 text-red-300'
                         )}
                       >
                         <span
@@ -191,7 +191,7 @@ export function UsersPage() {
                         {u.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-500">
+                    <td className="px-4 py-3.5 text-xs text-zinc-400">
                       {u.lastLoginAt ? formatDate(u.lastLoginAt) : 'Never'}
                     </td>
                     <td className="px-4 py-3.5">
@@ -199,7 +199,7 @@ export function UsersPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(u)}
-                          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                          className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-800/80"
                           title="Edit user"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
@@ -211,8 +211,8 @@ export function UsersPage() {
                           className={cn(
                             'rounded-lg border p-1.5 disabled:opacity-30',
                             u.isActive
-                              ? 'border-red-200 text-red-600 hover:bg-red-50'
-                              : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'
+                              ? 'border-red-500/30 text-red-400 hover:bg-red-500/10'
+                              : 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'
                           )}
                           title={u.isActive ? 'Deactivate user' : 'Activate user'}
                         >
@@ -315,7 +315,7 @@ export function UsersPage() {
               />
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
             <button
               type="button"
               onClick={() => setModalOpen(false)}

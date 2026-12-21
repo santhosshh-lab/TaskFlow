@@ -62,90 +62,92 @@ export function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2 bg-slate-50">
-      {/* Left Enterprise Brand Panel */}
-      <div className="hidden lg:flex flex-col justify-between bg-navy-950 p-12 text-white relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-          }}
-        />
-        <div className="relative z-10">
-          <Logo variant="light" />
+    <div className="grid min-h-screen bg-[#09090b] text-zinc-100 lg:grid-cols-2">
+      {/* Left Obsidian Brand Panel */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-zinc-800/80 bg-[#0d0d10] p-12 lg:flex">
+        <div className="bg-dev-grid pointer-events-none absolute inset-0 opacity-60" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-emerald-500/[0.06] blur-3xl" />
+
+        <div className="relative z-10 animate-fade-in">
+          <Logo />
         </div>
 
-        <div className="relative z-10 max-w-md space-y-6">
-          <h2 className="text-3xl font-semibold tracking-tight leading-tight">
+        <div className="relative z-10 max-w-md space-y-6 animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-subtle-pulse" />
+            Workflow & Approval Engine
+          </span>
+
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-zinc-50">
             Structured workflows.
             <br />
-            Auditable approvals.
+            <span className="text-emerald-400">Auditable approvals.</span>
           </h2>
-          <p className="text-sm leading-relaxed text-navy-200">
-            TaskFlow helps operations, engineering, and finance teams route requests through
-            configurable multi-stage approvals with complete accountability and zero bottlenecks.
+          <p className="text-sm leading-relaxed text-zinc-400">
+            Route requests through configurable multi-stage approvals with snapshot integrity,
+            role-based access control, and complete history — built for engineering and operations teams.
           </p>
 
-          <div className="space-y-4 pt-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-800 text-blue-300">
-                <Workflow className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">Configurable Multi-Stage Engine</p>
-                <p className="text-xs text-navy-300">
-                  Snapshot-protected stages prevent mid-flight workflow edits from breaking active tasks.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-800 text-blue-300">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">Role-Based Access & Atomic Guards</p>
-                <p className="text-xs text-navy-300">
-                  Backend-enforced RBAC with conditional updates to eliminate duplicate approvals.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-800 text-blue-300">
-                <CheckCircle2 className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">Full Audit History & Deadlines</p>
-                <p className="text-xs text-navy-300">
-                  Every creation, assignment, approval, and rejection is logged in MongoDB.
-                </p>
-              </div>
-            </div>
+          <div className="space-y-4 pt-3">
+            {[
+              {
+                icon: Workflow,
+                title: 'Configurable Multi-Stage Engine',
+                desc: 'Snapshot-protected stages prevent mid-flight workflow edits from breaking active tasks.',
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Atomic Concurrency Guards',
+                desc: 'Backend-enforced RBAC with conditional updates that eliminate duplicate approvals.',
+              },
+              {
+                icon: CheckCircle2,
+                title: 'Immutable Audit Trail & SLAs',
+                desc: 'Every task creation, assignment, approval, and rejection is logged in MongoDB.',
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-3 animate-fade-up"
+                  style={{ animationDelay: `${100 + idx * 80}ms` }}
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-zinc-100">{item.title}</p>
+                    <p className="text-xs text-zinc-500">{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-navy-400">
-          © {new Date().getFullYear()} TaskFlow Enterprise Workflow Management
+        <div className="relative z-10 text-xs text-zinc-600">
+          © {new Date().getFullYear()} TaskFlow
         </div>
       </div>
 
       {/* Right Auth Form Panel */}
       <div className="flex flex-col items-center justify-center px-6 py-12 sm:px-10">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md animate-fade-up">
           <div className="mb-8 lg:hidden">
-            <Logo variant="dark" />
+            <Logo />
           </div>
 
           <div className="tf-card p-8">
             <div className="mb-6">
-              <h1 className="text-xl font-semibold text-navy-900">
+              <h1 className="text-xl font-semibold tracking-tight text-zinc-50">
                 {mode === 'login' ? 'Sign in to TaskFlow' : 'Request an account'}
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 {mode === 'login'
-                  ? 'Enter your organization credentials to continue.'
-                  : 'Available when public registration is enabled by your administrator.'}
+                  ? 'Enter your workspace credentials to continue.'
+                  : 'Available when public registration is enabled by an admin.'}
               </p>
             </div>
 
@@ -164,7 +166,7 @@ export function LoginPage() {
                     {...loginForm.register('email')}
                   />
                   {loginForm.formState.errors.email && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-400">
                       {loginForm.formState.errors.email.message}
                     </p>
                   )}
@@ -186,7 +188,7 @@ export function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 transition hover:text-zinc-300"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (
@@ -197,7 +199,7 @@ export function LoginPage() {
                     </button>
                   </div>
                   {loginForm.formState.errors.password && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-400">
                       {loginForm.formState.errors.password.message}
                     </p>
                   )}
@@ -206,7 +208,7 @@ export function LoginPage() {
                 <button
                   type="submit"
                   disabled={loginForm.formState.isSubmitting}
-                  className="tf-btn-navy w-full py-2.5"
+                  className="tf-btn-primary w-full py-2.5"
                 >
                   {loginForm.formState.isSubmitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -230,7 +232,7 @@ export function LoginPage() {
                     {...registerForm.register('name')}
                   />
                   {registerForm.formState.errors.name && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-400">
                       {registerForm.formState.errors.name.message}
                     </p>
                   )}
@@ -247,7 +249,7 @@ export function LoginPage() {
                     {...registerForm.register('email')}
                   />
                   {registerForm.formState.errors.email && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-400">
                       {registerForm.formState.errors.email.message}
                     </p>
                   )}
@@ -290,7 +292,7 @@ export function LoginPage() {
                     {...registerForm.register('password')}
                   />
                   {registerForm.formState.errors.password && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-400">
                       {registerForm.formState.errors.password.message}
                     </p>
                   )}
@@ -298,7 +300,7 @@ export function LoginPage() {
                 <button
                   type="submit"
                   disabled={registerForm.formState.isSubmitting}
-                  className="tf-btn-navy w-full py-2.5"
+                  className="tf-btn-primary w-full py-2.5"
                 >
                   {registerForm.formState.isSubmitting && (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -308,14 +310,14 @@ export function LoginPage() {
               </form>
             )}
 
-            <div className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+            <div className="mt-6 border-t border-zinc-800/80 pt-4 text-center text-xs text-zinc-500">
               {mode === 'login' ? (
                 <>
                   Need an employee account?{' '}
                   <button
                     type="button"
                     onClick={() => setMode('register')}
-                    className="font-medium text-brand-600 hover:underline"
+                    className="font-medium text-emerald-400 hover:underline"
                   >
                     Register
                   </button>
@@ -326,7 +328,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setMode('login')}
-                    className="font-medium text-brand-600 hover:underline"
+                    className="font-medium text-emerald-400 hover:underline"
                   >
                     Sign in
                   </button>
@@ -335,52 +337,29 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
-            <p className="font-semibold text-navy-900">Seeded Demo Accounts</p>
+          <div className="mt-4 rounded-xl border border-zinc-800/70 bg-[#0d0d10] px-4 py-3 text-xs text-zinc-400">
+            <p className="font-medium text-zinc-300">Demo Accounts</p>
             <div className="mt-2 space-y-1 font-mono text-[11px]">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Admin</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    loginForm.setValue('email', 'admin@taskflow.demo');
-                  }}
-                  className="text-brand-600 hover:underline"
-                >
-                  admin@taskflow.demo
-                </button>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Reviewer</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    loginForm.setValue('email', 'reviewer@taskflow.demo');
-                  }}
-                  className="text-brand-600 hover:underline"
-                >
-                  reviewer@taskflow.demo
-                </button>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Employee</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    loginForm.setValue('email', 'employee@taskflow.demo');
-                  }}
-                  className="text-brand-600 hover:underline"
-                >
-                  employee@taskflow.demo
-                </button>
-              </div>
+              {[
+                { label: 'Admin', email: 'admin@taskflow.demo' },
+                { label: 'Reviewer', email: 'reviewer@taskflow.demo' },
+                { label: 'Employee', email: 'employee@taskflow.demo' },
+              ].map((acc) => (
+                <div key={acc.email} className="flex justify-between">
+                  <span className="text-zinc-500">{acc.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('login');
+                      loginForm.setValue('email', acc.email);
+                    }}
+                    className="text-emerald-400 transition hover:text-emerald-300 hover:underline"
+                  >
+                    {acc.email}
+                  </button>
+                </div>
+              ))}
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">
-              Click any email to pre-fill. Password is documented in the project README (never hardcoded in the client bundle).
-            </p>
           </div>
         </div>
       </div>

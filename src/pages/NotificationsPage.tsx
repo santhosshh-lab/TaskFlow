@@ -47,8 +47,8 @@ export function NotificationsPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-navy-900">Notifications</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-xl font-semibold text-zinc-100">Notifications</h2>
+          <p className="text-sm text-zinc-400">
             Task assignments, approval transitions, and automated deadline alerts.
           </p>
         </div>
@@ -81,8 +81,8 @@ export function NotificationsPage() {
           className={cn(
             'rounded-lg px-3.5 py-1.5 text-xs font-medium transition',
             !unreadOnly
-              ? 'bg-navy-900 text-white'
-              : 'border border-slate-200 bg-white text-slate-600'
+              ? 'bg-zinc-100 text-zinc-950'
+              : 'border border-zinc-800 bg-[#111114] text-zinc-400'
           )}
         >
           All Notifications
@@ -93,8 +93,8 @@ export function NotificationsPage() {
           className={cn(
             'rounded-lg px-3.5 py-1.5 text-xs font-medium transition',
             unreadOnly
-              ? 'bg-navy-900 text-white'
-              : 'border border-slate-200 bg-white text-slate-600'
+              ? 'bg-zinc-100 text-zinc-950'
+              : 'border border-zinc-800 bg-[#111114] text-zinc-400'
           )}
         >
           Unread ({unreadCount})
@@ -110,7 +110,7 @@ export function NotificationsPage() {
           description="You will be alerted here when tasks are assigned, reviewed, or approaching deadlines."
         />
       ) : (
-        <div className="tf-card divide-y divide-slate-100 overflow-hidden">
+        <div className="tf-card divide-y divide-zinc-800/70 overflow-hidden">
           {notifications.map((n) => (
             <div
               key={n.id}
@@ -119,21 +119,21 @@ export function NotificationsPage() {
                 if (n.link) navigate(n.link);
               }}
               className={cn(
-                'flex cursor-pointer items-start justify-between gap-4 px-5 py-4 transition hover:bg-slate-50',
-                !n.isRead && 'bg-brand-50/40'
+                'flex cursor-pointer items-start justify-between gap-4 px-5 py-4 transition hover:bg-zinc-900/60',
+                !n.isRead && 'bg-emerald-500/[0.06]'
               )}
             >
               <div className="flex items-start gap-3">
                 <span
                   className={cn(
                     'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full',
-                    n.isRead ? 'bg-slate-300' : 'bg-brand-600'
+                    n.isRead ? 'bg-zinc-700' : 'bg-emerald-400 animate-subtle-pulse'
                   )}
                 />
                 <div>
-                  <p className="text-sm font-semibold text-navy-900">{n.title}</p>
-                  <p className="mt-0.5 text-sm text-slate-600">{n.message}</p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="text-sm font-semibold text-zinc-100">{n.title}</p>
+                  <p className="mt-0.5 text-sm text-zinc-400">{n.message}</p>
+                  <p className="mt-1 text-xs text-zinc-500">
                     {formatRelative(n.createdAt)} · {formatDateTime(n.createdAt)}
                   </p>
                 </div>
@@ -145,7 +145,7 @@ export function NotificationsPage() {
                     e.stopPropagation();
                     markReadMutation.mutate(n.id);
                   }}
-                  className="shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                  className="shrink-0 rounded-md border border-zinc-800 bg-[#111114] px-2.5 py-1 text-xs font-medium text-zinc-400 hover:bg-zinc-800/80"
                 >
                   Mark read
                 </button>

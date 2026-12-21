@@ -160,8 +160,8 @@ export function WorkflowsPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-navy-900">Workflows</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-xl font-semibold text-zinc-100">Workflows</h2>
+          <p className="text-sm text-zinc-400">
             Configure sequential multi-stage approval pipelines with per-stage SLA deadlines.
           </p>
         </div>
@@ -192,24 +192,24 @@ export function WorkflowsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {workflows.map((wf) => (
-            <div key={wf.id} className="tf-card p-5 flex flex-col justify-between gap-4">
+            <div key={wf.id} className="tf-card-interactive p-5 flex flex-col justify-between gap-4 animate-fade-up">
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-navy-900">{wf.name}</h3>
+                      <h3 className="text-base font-semibold text-zinc-100">{wf.name}</h3>
                       <span
                         className={cn(
                           'rounded-full border px-2 py-0.5 text-[11px] font-medium',
                           wf.isActive
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                            : 'border-slate-200 bg-slate-100 text-slate-600'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                            : 'border-zinc-800 bg-zinc-800/80 text-zinc-400'
                         )}
                       >
                         {wf.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-zinc-400">
                       {wf.category} · Version {wf.version} · {wf.stages.length} stage
                       {wf.stages.length === 1 ? '' : 's'}
                     </p>
@@ -219,7 +219,7 @@ export function WorkflowsPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(wf)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-navy-900"
+                        className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100"
                         title="Edit workflow"
                       >
                         <Edit3 className="h-4 w-4" />
@@ -227,7 +227,7 @@ export function WorkflowsPage() {
                       <button
                         type="button"
                         onClick={() => toggleActiveMutation.mutate(wf)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-navy-900"
+                        className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100"
                         title={wf.isActive ? 'Deactivate' : 'Activate'}
                       >
                         <Power className="h-4 w-4" />
@@ -239,7 +239,7 @@ export function WorkflowsPage() {
                             deleteMutation.mutate(wf.id);
                           }
                         }}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
                         title="Delete workflow"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -248,27 +248,27 @@ export function WorkflowsPage() {
                   )}
                 </div>
                 {wf.description && (
-                  <p className="mt-2 text-sm text-slate-600">{wf.description}</p>
+                  <p className="mt-2 text-sm text-zinc-400">{wf.description}</p>
                 )}
               </div>
 
               {/* Visual Stage Pipeline */}
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3">
                 {[...wf.stages]
                   .sort((a, b) => a.order - b.order)
                   .map((stage, idx, arr) => (
                     <div key={stage.order} className="flex items-center gap-2">
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm">
-                        <p className="text-[10px] font-semibold uppercase text-brand-600">
+                      <div className="rounded-lg border border-zinc-800 bg-[#111114] px-3 py-2 shadow-sm">
+                        <p className="text-[10px] font-semibold uppercase text-emerald-400">
                           Stage {stage.order} · {stage.slaHours}h SLA
                         </p>
-                        <p className="text-xs font-semibold text-navy-900">{stage.name}</p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-xs font-semibold text-zinc-100">{stage.name}</p>
+                        <p className="text-[11px] text-zinc-400">
                           {stage.approver?.name ?? 'Assigned reviewer'}
                         </p>
                       </div>
                       {idx < arr.length - 1 && (
-                        <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+                        <ArrowRight className="h-4 w-4 shrink-0 text-zinc-500" />
                       )}
                     </div>
                   ))}
@@ -334,20 +334,20 @@ export function WorkflowsPage() {
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-slate-700">
+          <label className="flex items-center gap-2 text-xs text-zinc-300">
             <input
               type="checkbox"
               checked={allowSelfApproval}
               onChange={(e) => setAllowSelfApproval(e.target.checked)}
-              className="rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+              className="rounded border-zinc-700 text-emerald-400 focus:ring-emerald-500/30"
             />
             Allow requesters to approve their own submissions (disabled by default for compliance)
           </label>
 
           {/* Dynamic Stages */}
-          <div className="space-y-3 border-t border-slate-200 pt-4">
+          <div className="space-y-3 border-t border-zinc-800 pt-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-navy-900">
+              <h4 className="text-sm font-semibold text-zinc-100">
                 Sequential Approval Stages ({stages.length})
               </h4>
               <button
@@ -373,10 +373,10 @@ export function WorkflowsPage() {
             {stages.map((stage, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-3"
+                className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3.5 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
                     Stage {idx + 1}
                   </span>
                   <div className="flex items-center gap-1">
@@ -384,7 +384,7 @@ export function WorkflowsPage() {
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveStage(idx, -1)}
-                      className="rounded p-1 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-700 disabled:opacity-30"
                       title="Move up"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
@@ -393,7 +393,7 @@ export function WorkflowsPage() {
                       type="button"
                       disabled={idx === stages.length - 1}
                       onClick={() => moveStage(idx, 1)}
-                      className="rounded p-1 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-700 disabled:opacity-30"
                       title="Move down"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
@@ -402,7 +402,7 @@ export function WorkflowsPage() {
                       type="button"
                       disabled={stages.length <= 1}
                       onClick={() => setStages(stages.filter((_, i) => i !== idx))}
-                      className="rounded p-1 text-red-500 hover:bg-red-100 disabled:opacity-30"
+                      className="rounded p-1 text-red-400 hover:bg-red-500/20 disabled:opacity-30"
                       title="Remove stage"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -464,7 +464,7 @@ export function WorkflowsPage() {
             ))}
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
             <button
               type="button"
               onClick={() => setModalOpen(false)}

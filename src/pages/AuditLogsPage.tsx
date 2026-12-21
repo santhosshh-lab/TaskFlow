@@ -33,15 +33,15 @@ export function AuditLogsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-navy-900">Audit Logs</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-xl font-semibold text-zinc-100">Audit Logs</h2>
+        <p className="text-sm text-zinc-400">
           Immutable organization record of user, workflow, task, and approval transitions.
         </p>
       </div>
 
       <div className="tf-card p-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
             placeholder="Search actor, action, or event summary..."
@@ -82,7 +82,7 @@ export function AuditLogsPage() {
         <div className="tf-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Actor</th>
@@ -91,27 +91,27 @@ export function AuditLogsPage() {
                   <th className="px-4 py-3">Summary</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800/70">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/60">
-                    <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-zinc-900/50">
+                    <td className="px-4 py-3 text-xs text-zinc-400 whitespace-nowrap">
                       {formatDateTime(log.createdAt)}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-navy-900">{log.actorName}</p>
+                      <p className="font-medium text-zinc-100">{log.actorName}</p>
                       <div className="mt-0.5 flex items-center gap-1.5">
                         <RoleBadge role={log.actorRole as Role} className="text-[10px] py-0" />
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700">
+                      <span className="rounded-md bg-zinc-800/80 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-300">
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-slate-600">
+                    <td className="px-4 py-3 text-xs font-medium text-zinc-400">
                       {log.entityType}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-700 max-w-md">{log.summary}</td>
+                    <td className="px-4 py-3 text-xs text-zinc-300 max-w-md">{log.summary}</td>
                   </tr>
                 ))}
               </tbody>

@@ -196,13 +196,13 @@ export function TasksPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-navy-900">Tasks</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-xl font-semibold text-zinc-100">Tasks</h2>
+          <p className="text-sm text-zinc-400">
             Create, track, filter, and route tasks through approval workflows.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+          <div className="inline-flex rounded-lg border border-zinc-800 bg-[#111114] p-0.5">
             <button
               type="button"
               onClick={() => {
@@ -212,8 +212,8 @@ export function TasksPage() {
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition',
                 view === 'table'
-                  ? 'bg-navy-900 text-white'
-                  : 'text-slate-600 hover:text-navy-900'
+                  ? 'bg-zinc-100 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-100'
               )}
             >
               <List className="h-3.5 w-3.5" />
@@ -228,8 +228,8 @@ export function TasksPage() {
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition',
                 view === 'kanban'
-                  ? 'bg-navy-900 text-white'
-                  : 'text-slate-600 hover:text-navy-900'
+                  ? 'bg-zinc-100 text-zinc-950'
+                  : 'text-zinc-400 hover:text-zinc-100'
               )}
             >
               <Kanban className="h-3.5 w-3.5" />
@@ -247,7 +247,7 @@ export function TasksPage() {
       <div className="tf-card p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <div className="relative xl:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               placeholder="Search title, code, description..."
@@ -320,7 +320,7 @@ export function TasksPage() {
           </select>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-slate-600">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-400">
             <input
               type="checkbox"
               checked={overdueOnly}
@@ -328,14 +328,14 @@ export function TasksPage() {
                 setOverdueOnly(e.target.checked);
                 setPage(1);
               }}
-              className="rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+              className="rounded border-zinc-700 text-emerald-400 focus:ring-emerald-500/30"
             />
             Show overdue tasks only
           </label>
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-navy-900"
+            className="inline-flex items-center gap-1 font-medium text-zinc-400 hover:text-zinc-100"
           >
             <SlidersHorizontal className="h-3 w-3" />
             Reset filters
@@ -362,7 +362,7 @@ export function TasksPage() {
         <div className="tf-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="px-4 py-3">Task</th>
                   <th className="px-4 py-3">Status</th>
@@ -372,7 +372,7 @@ export function TasksPage() {
                   <th className="px-4 py-3">Deadline</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800/70">
                 {tasks.map((task) => {
                   const overdue = isTaskOverdue(task.deadline, task.status);
                   const assignee =
@@ -382,16 +382,16 @@ export function TasksPage() {
                     (typeof task.workflowId === 'object' && task.workflowId?.name) ||
                     'None';
                   return (
-                    <tr key={task.id} className="transition hover:bg-slate-50/70">
+                    <tr key={task.id} className="transition hover:bg-zinc-900/60">
                       <td className="px-4 py-3.5">
                         <Link
                           to={`/tasks/${task.id}`}
                           className="group block max-w-xs sm:max-w-sm"
                         >
-                          <p className="font-medium text-navy-900 group-hover:text-brand-600 truncate">
+                          <p className="font-medium text-zinc-100 group-hover:text-emerald-400 truncate">
                             {task.title}
                           </p>
-                          <p className="text-xs font-mono text-slate-400">{task.taskCode}</p>
+                          <p className="text-xs font-mono text-zinc-500">{task.taskCode}</p>
                         </Link>
                       </td>
                       <td className="px-4 py-3.5">
@@ -400,11 +400,11 @@ export function TasksPage() {
                       <td className="px-4 py-3.5">
                         <PriorityBadge priority={task.priority} />
                       </td>
-                      <td className="px-4 py-3.5 text-slate-700">{assignee}</td>
+                      <td className="px-4 py-3.5 text-zinc-300">{assignee}</td>
                       <td className="px-4 py-3.5">
-                        <span className="text-xs text-slate-600">{wfName}</span>
+                        <span className="text-xs text-zinc-400">{wfName}</span>
                         {task.workflowSnapshot && task.currentStageOrder > 0 && (
-                          <span className="block text-[11px] text-slate-400">
+                          <span className="block text-[11px] text-zinc-500">
                             Stage {task.currentStageOrder}/{task.workflowSnapshot.stages.length}
                           </span>
                         )}
@@ -413,13 +413,13 @@ export function TasksPage() {
                         <span
                           className={cn(
                             'inline-flex items-center gap-1.5 text-xs font-medium',
-                            overdue ? 'text-red-600' : 'text-slate-600'
+                            overdue ? 'text-red-400' : 'text-zinc-400'
                           )}
                         >
                           {overdue ? (
                             <AlertCircle className="h-3.5 w-3.5" />
                           ) : (
-                            <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                            <Calendar className="h-3.5 w-3.5 text-zinc-500" />
                           )}
                           {formatDate(task.deadline)}
                         </span>
@@ -449,19 +449,19 @@ export function TasksPage() {
               <div
                 key={colStatus}
                 className={cn(
-                  'w-72 shrink-0 rounded-xl border border-t-4 border-slate-200 bg-slate-100/70 flex flex-col max-h-[70vh]',
+                  'w-72 shrink-0 rounded-xl border border-t-4 border-zinc-800 bg-[#0e0e11] flex flex-col max-h-[70vh]',
                   colMeta.columnAccent
                 )}
               >
                 <div className="flex items-center justify-between px-3.5 py-3">
-                  <span className="text-xs font-semibold text-navy-900">{colMeta.label}</span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 border border-slate-200 tabular-nums">
+                  <span className="text-xs font-semibold text-zinc-100">{colMeta.label}</span>
+                  <span className="rounded-full bg-[#111114] px-2 py-0.5 text-[11px] font-semibold text-zinc-400 border border-zinc-800 tabular-nums">
                     {colTasks.length}
                   </span>
                 </div>
                 <div className="flex-1 space-y-2.5 overflow-y-auto px-2.5 pb-3">
                   {colTasks.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-400">
+                    <div className="rounded-lg border border-dashed border-zinc-700 px-3 py-6 text-center text-xs text-zinc-500">
                       No tasks
                     </div>
                   ) : (
@@ -471,25 +471,25 @@ export function TasksPage() {
                         <Link
                           key={task.id}
                           to={`/tasks/${task.id}`}
-                          className="block rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand-400 hover:shadow"
+                          className="block rounded-lg border border-zinc-800 bg-[#111114] p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#141418] hover:shadow-glow"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] text-slate-400">
+                            <span className="font-mono text-[10px] text-zinc-500">
                               {task.taskCode}
                             </span>
                             <PriorityBadge priority={task.priority} />
                           </div>
-                          <p className="mt-1.5 text-sm font-medium text-navy-900 line-clamp-2">
+                          <p className="mt-1.5 text-sm font-medium text-zinc-100 line-clamp-2">
                             {task.title}
                           </p>
                           <div className="mt-3 flex items-center justify-between text-[11px]">
-                            <span className="truncate text-slate-500">
+                            <span className="truncate text-zinc-400">
                               {typeof task.assignedTo === 'object' ? task.assignedTo?.name : ''}
                             </span>
                             <span
                               className={cn(
                                 'font-medium whitespace-nowrap',
-                                overdue ? 'text-red-600' : 'text-slate-400'
+                                overdue ? 'text-red-400' : 'text-zinc-500'
                               )}
                             >
                               {formatDate(task.deadline, 'MMM d')}
@@ -526,7 +526,7 @@ export function TasksPage() {
               {...form.register('title')}
             />
             {form.formState.errors.title && (
-              <p className="mt-1 text-xs text-red-600">{form.formState.errors.title.message}</p>
+              <p className="mt-1 text-xs text-red-400">{form.formState.errors.title.message}</p>
             )}
           </div>
 
@@ -542,7 +542,7 @@ export function TasksPage() {
               {...form.register('description')}
             />
             {form.formState.errors.description && (
-              <p className="mt-1 text-xs text-red-600">
+              <p className="mt-1 text-xs text-red-400">
                 {form.formState.errors.description.message}
               </p>
             )}
@@ -571,7 +571,7 @@ export function TasksPage() {
                 {...form.register('deadline')}
               />
               {form.formState.errors.deadline && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-red-400">
                   {form.formState.errors.deadline.message}
                 </p>
               )}
@@ -619,17 +619,17 @@ export function TasksPage() {
           </div>
 
           {selectedWf && (
-            <label className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50/60 px-3 py-2.5 text-xs font-medium text-blue-900">
+            <label className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs font-medium text-emerald-200">
               <input
                 type="checkbox"
-                className="rounded border-blue-300 text-brand-600 focus:ring-brand-600"
+                className="rounded border-emerald-500/40 text-emerald-400 focus:ring-emerald-500/30"
                 {...form.register('submitImmediately')}
               />
               Submit immediately to stage 1 reviewer after creating
             </label>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}

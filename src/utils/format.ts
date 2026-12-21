@@ -73,45 +73,45 @@ export const STATUS_META: Record<
 > = {
   DRAFT: {
     label: 'Draft',
-    badge: 'bg-slate-100 text-slate-700 border-slate-200',
-    dot: 'bg-slate-400',
-    columnAccent: 'border-t-slate-400',
+    badge: 'bg-zinc-800/80 text-zinc-300 border-zinc-700',
+    dot: 'bg-zinc-400',
+    columnAccent: 'border-t-zinc-500',
   },
   PENDING_APPROVAL: {
     label: 'Pending Approval',
-    badge: 'bg-amber-50 text-amber-800 border-amber-200',
-    dot: 'bg-amber-500',
+    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    dot: 'bg-amber-400',
     columnAccent: 'border-t-amber-500',
   },
   IN_REVIEW: {
     label: 'In Review',
-    badge: 'bg-blue-50 text-blue-700 border-blue-200',
-    dot: 'bg-blue-500',
-    columnAccent: 'border-t-blue-500',
+    badge: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+    dot: 'bg-sky-400',
+    columnAccent: 'border-t-sky-500',
   },
   CHANGES_REQUESTED: {
     label: 'Changes Requested',
-    badge: 'bg-orange-50 text-orange-800 border-orange-200',
-    dot: 'bg-orange-500',
+    badge: 'bg-orange-500/10 text-orange-300 border-orange-500/30',
+    dot: 'bg-orange-400',
     columnAccent: 'border-t-orange-500',
   },
   APPROVED: {
     label: 'Approved',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dot: 'bg-emerald-500',
+    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+    dot: 'bg-emerald-400',
     columnAccent: 'border-t-emerald-500',
   },
   REJECTED: {
     label: 'Rejected',
-    badge: 'bg-red-50 text-red-700 border-red-200',
-    dot: 'bg-red-500',
+    badge: 'bg-red-500/10 text-red-300 border-red-500/30',
+    dot: 'bg-red-400',
     columnAccent: 'border-t-red-500',
   },
   COMPLETED: {
     label: 'Completed',
-    badge: 'bg-navy-50 text-navy-800 border-navy-200',
-    dot: 'bg-navy-700',
-    columnAccent: 'border-t-navy-700',
+    badge: 'bg-zinc-200/10 text-zinc-200 border-zinc-600',
+    dot: 'bg-emerald-400',
+    columnAccent: 'border-t-zinc-300',
   },
 };
 
@@ -121,42 +121,42 @@ export const PRIORITY_META: Record<
 > = {
   LOW: {
     label: 'Low',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
-    bar: '#94a3b8',
+    badge: 'bg-zinc-800/80 text-zinc-400 border-zinc-700/80',
+    bar: '#71717a',
   },
   MEDIUM: {
     label: 'Medium',
-    badge: 'bg-sky-50 text-sky-700 border-sky-200',
-    bar: '#0284c7',
+    badge: 'bg-sky-500/10 text-sky-300 border-sky-500/25',
+    bar: '#38bdf8',
   },
   HIGH: {
     label: 'High',
-    badge: 'bg-amber-50 text-amber-800 border-amber-200',
-    bar: '#d97706',
+    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+    bar: '#f59e0b',
   },
   CRITICAL: {
     label: 'Critical',
-    badge: 'bg-red-50 text-red-700 border-red-200',
-    bar: '#dc2626',
+    badge: 'bg-red-500/10 text-red-300 border-red-500/30',
+    bar: '#f87171',
   },
 };
 
 export const ROLE_META: Record<Role, { label: string; badge: string }> = {
-  ADMIN: { label: 'Admin', badge: 'bg-navy-900 text-white border-navy-900' },
-  REVIEWER: { label: 'Reviewer', badge: 'bg-brand-50 text-brand-700 border-brand-200' },
-  EMPLOYEE: { label: 'Employee', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
+  ADMIN: { label: 'Admin', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+  REVIEWER: { label: 'Reviewer', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+  EMPLOYEE: { label: 'Employee', badge: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
 };
 
 export const APPROVAL_STATUS_META: Record<
   ApprovalStatus,
   { label: string; badge: string }
 > = {
-  PENDING: { label: 'Pending', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
-  APPROVED: { label: 'Approved', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  REJECTED: { label: 'Rejected', badge: 'bg-red-50 text-red-700 border-red-200' },
+  PENDING: { label: 'Pending', badge: 'bg-amber-500/10 text-amber-300 border-amber-500/30' },
+  APPROVED: { label: 'Approved', badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' },
+  REJECTED: { label: 'Rejected', badge: 'bg-red-500/10 text-red-300 border-red-500/30' },
   CHANGES_REQUESTED: {
     label: 'Changes Requested',
-    badge: 'bg-orange-50 text-orange-800 border-orange-200',
+    badge: 'bg-orange-500/10 text-orange-300 border-orange-500/30',
   },
-  CANCELLED: { label: 'Cancelled', badge: 'bg-slate-100 text-slate-600 border-slate-200' },
+  CANCELLED: { label: 'Cancelled', badge: 'bg-zinc-800 text-zinc-400 border-zinc-700' },
 };

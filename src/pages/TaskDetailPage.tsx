@@ -217,7 +217,7 @@ export function TaskDetailPage() {
     return (
       <div className="tf-card p-8 text-center">
         <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
-        <p className="mt-3 text-sm font-medium text-navy-900">
+        <p className="mt-3 text-sm font-medium text-zinc-100">
           {extractErrorMessage(error, 'Task not found or access denied.')}
         </p>
         <Link to="/tasks" className="tf-btn-secondary mt-4">
@@ -268,18 +268,18 @@ export function TaskDetailPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/tasks"
-            className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
+            className="rounded-lg border border-zinc-800 bg-[#111114] p-2 text-zinc-400 hover:bg-zinc-900/60"
             aria-label="Back to tasks"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-medium text-slate-500">{task.taskCode}</span>
+              <span className="font-mono text-xs font-medium text-zinc-400">{task.taskCode}</span>
               <StatusBadge status={task.status} />
               <PriorityBadge priority={task.priority} />
             </div>
-            <h2 className="mt-1 text-xl font-semibold text-navy-900">{task.title}</h2>
+            <h2 className="mt-1 text-xl font-semibold text-zinc-100">{task.title}</h2>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ export function TaskDetailPage() {
               onClick={() => {
                 if (confirm('Delete this task permanently?')) deleteMutation.mutate();
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-[#111114] px-3 py-2 text-sm font-medium text-red-400 hover:bg-red-500/10"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -335,12 +335,12 @@ export function TaskDetailPage() {
 
       {/* Reviewer Action Bar */}
       {canReview && activeApproval && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-amber-900">
+            <p className="text-sm font-semibold text-amber-200">
               Action Required — Stage {activeApproval.stageOrder}: {activeApproval.stageName}
             </p>
-            <p className="text-xs text-amber-800">
+            <p className="text-xs text-amber-300">
               SLA target: {formatDateTime(activeApproval.dueAt)} · Round{' '}
               {activeApproval.submissionRound}
             </p>
@@ -363,7 +363,7 @@ export function TaskDetailPage() {
                 setDecisionNote('');
                 setDecisionModal('changes');
               }}
-              className="tf-btn-secondary border-orange-300 text-orange-800 hover:bg-orange-50"
+              className="tf-btn-secondary border-orange-500/40 text-orange-300 hover:bg-orange-500/10"
             >
               <RotateCcw className="h-4 w-4" />
               Request Changes
@@ -385,19 +385,19 @@ export function TaskDetailPage() {
 
       {/* Alerts for Rejected / Changes Requested */}
       {task.status === 'REJECTED' && task.rejectionReason && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-red-800">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-red-300">
             Rejection Reason
           </p>
-          <p className="mt-1 text-sm text-red-900">{task.rejectionReason}</p>
+          <p className="mt-1 text-sm text-red-200">{task.rejectionReason}</p>
         </div>
       )}
       {task.status === 'CHANGES_REQUESTED' && task.changesRequestedNote && (
-        <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-orange-800">
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-orange-300">
             Changes Requested
           </p>
-          <p className="mt-1 text-sm text-orange-900">{task.changesRequestedNote}</p>
+          <p className="mt-1 text-sm text-orange-200">{task.changesRequestedNote}</p>
         </div>
       )}
 
@@ -410,10 +410,10 @@ export function TaskDetailPage() {
             <div className="tf-card p-5">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-navy-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     Workflow Progress — {task.workflowSnapshot?.workflowName}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-400">
                     Snapshot v{task.workflowSnapshot?.workflowVersion} · Captured{' '}
                     {formatDate(task.workflowSnapshot?.capturedAt)} · Round {task.submissionRound}
                   </p>
@@ -435,35 +435,35 @@ export function TaskDetailPage() {
                       className={cn(
                         'rounded-lg border p-3.5',
                         stageApproval?.status === 'APPROVED' &&
-                          'border-emerald-200 bg-emerald-50/50',
-                        stageApproval?.status === 'REJECTED' && 'border-red-200 bg-red-50/50',
+                          'border-emerald-500/30 bg-emerald-500/[0.08]',
+                        stageApproval?.status === 'REJECTED' && 'border-red-500/30 bg-red-500/[0.08]',
                         stageApproval?.status === 'CHANGES_REQUESTED' &&
-                          'border-orange-200 bg-orange-50/50',
-                        isCurrent && 'border-brand-400 bg-brand-50/60 ring-1 ring-brand-200',
-                        !stageApproval && !isCurrent && 'border-slate-200 bg-slate-50/60'
+                          'border-orange-500/30 bg-orange-500/[0.08]',
+                        isCurrent && 'border-emerald-500/50 bg-emerald-500/10 ring-1 ring-emerald-500/20',
+                        !stageApproval && !isCurrent && 'border-zinc-800 bg-zinc-900/50'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase text-slate-500">
+                        <span className="text-[11px] font-semibold uppercase text-zinc-400">
                           Stage {stage.order}
                         </span>
                         <span
                           className={cn(
                             'text-[11px] font-semibold',
-                            statusLabel === 'APPROVED' && 'text-emerald-700',
-                            statusLabel === 'REJECTED' && 'text-red-700',
-                            statusLabel === 'CHANGES_REQUESTED' && 'text-orange-700',
-                            statusLabel === 'PENDING' && 'text-brand-700',
-                            statusLabel === 'WAITING' && 'text-slate-400'
+                            statusLabel === 'APPROVED' && 'text-emerald-300',
+                            statusLabel === 'REJECTED' && 'text-red-300',
+                            statusLabel === 'CHANGES_REQUESTED' && 'text-orange-300',
+                            statusLabel === 'PENDING' && 'text-emerald-300',
+                            statusLabel === 'WAITING' && 'text-zinc-500'
                           )}
                         >
                           {statusLabel.replace('_', ' ')}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm font-medium text-navy-900">{stage.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{stage.approverName}</p>
+                      <p className="mt-1 text-sm font-medium text-zinc-100">{stage.name}</p>
+                      <p className="mt-0.5 text-xs text-zinc-400">{stage.approverName}</p>
                       {stageApproval?.comment && (
-                        <p className="mt-2 rounded bg-white/80 px-2 py-1 text-xs text-slate-700 border border-slate-200/60">
+                        <p className="mt-2 rounded bg-zinc-900/80 px-2 py-1 text-xs text-zinc-300 border border-zinc-800/70">
                           “{stageApproval.comment}”
                         </p>
                       )}
@@ -476,8 +476,8 @@ export function TaskDetailPage() {
 
           {/* Description */}
           <div className="tf-card p-5">
-            <h3 className="text-sm font-semibold text-navy-900">Description</h3>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+            <h3 className="text-sm font-semibold text-zinc-100">Description</h3>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">
               {task.description}
             </p>
             {task.tags?.length > 0 && (
@@ -485,7 +485,7 @@ export function TaskDetailPage() {
                 {task.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+                    className="rounded-md bg-zinc-800/80 px-2 py-0.5 text-xs font-medium text-zinc-400"
                   >
                     #{tag}
                   </span>
@@ -497,15 +497,15 @@ export function TaskDetailPage() {
           {/* Comments */}
           <div className="tf-card p-5">
             <div className="mb-4 flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-slate-500" />
-              <h3 className="text-sm font-semibold text-navy-900">
+              <MessageSquare className="h-4 w-4 text-zinc-400" />
+              <h3 className="text-sm font-semibold text-zinc-100">
                 Discussion ({comments.length})
               </h3>
             </div>
 
             <div className="space-y-4">
               {comments.length === 0 ? (
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-zinc-500">
                   No comments yet. Start the discussion below.
                 </p>
               ) : (
@@ -514,14 +514,14 @@ export function TaskDetailPage() {
                   const isEditing = editingCommentId === c.id;
                   return (
                     <div key={c.id} className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-100 text-xs font-semibold text-navy-800 uppercase">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-xs font-semibold text-emerald-300 uppercase">
                         {getInitials(c.author?.name)}
                       </div>
-                      <div className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+                      <div className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-xs">
-                            <span className="font-semibold text-navy-900">{c.author?.name}</span>
-                            <span className="text-slate-400">
+                            <span className="font-semibold text-zinc-100">{c.author?.name}</span>
+                            <span className="text-zinc-500">
                               {formatRelative(c.createdAt)}
                               {c.editedAt ? ' (edited)' : ''}
                             </span>
@@ -534,14 +534,14 @@ export function TaskDetailPage() {
                                   setEditingCommentId(c.id);
                                   setEditingCommentText(c.content);
                                 }}
-                                className="text-slate-500 hover:text-navy-900"
+                                className="text-zinc-400 hover:text-zinc-100"
                               >
                                 Edit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => deleteCommentMutation.mutate(c.id)}
-                                className="text-red-500 hover:text-red-700"
+                                className="text-red-400 hover:text-red-300"
                               >
                                 Delete
                               </button>
@@ -579,7 +579,7 @@ export function TaskDetailPage() {
                             </div>
                           </div>
                         ) : (
-                          <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
+                          <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-300">
                             {c.content}
                           </p>
                         )}
@@ -591,7 +591,7 @@ export function TaskDetailPage() {
             </div>
 
             <form
-              className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row"
+              className="mt-5 flex flex-col gap-2 border-t border-zinc-800/70 pt-4 sm:flex-row"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!commentText.trim()) return;
@@ -624,32 +624,32 @@ export function TaskDetailPage() {
         {/* Right Metadata Column */}
         <div className="space-y-6">
           <div className="tf-card p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-navy-900">Task Details</h3>
+            <h3 className="text-sm font-semibold text-zinc-100">Task Details</h3>
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Created by</dt>
-                <dd className="font-medium text-navy-900 text-right">
+                <dt className="text-zinc-400">Created by</dt>
+                <dd className="font-medium text-zinc-100 text-right">
                   {createdByUser?.name ?? '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Assigned to</dt>
-                <dd className="font-medium text-navy-900 text-right">
+                <dt className="text-zinc-400">Assigned to</dt>
+                <dd className="font-medium text-zinc-100 text-right">
                   {assignedToUser?.name ?? '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Current reviewer</dt>
-                <dd className="font-medium text-navy-900 text-right">
+                <dt className="text-zinc-400">Current reviewer</dt>
+                <dd className="font-medium text-zinc-100 text-right">
                   {currentReviewer?.name ?? '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Deadline</dt>
+                <dt className="text-zinc-400">Deadline</dt>
                 <dd
                   className={cn(
                     'flex items-center gap-1 font-medium',
-                    overdue ? 'text-red-600' : 'text-navy-900'
+                    overdue ? 'text-red-400' : 'text-zinc-100'
                   )}
                 >
                   <Calendar className="h-3.5 w-3.5" />
@@ -657,19 +657,19 @@ export function TaskDetailPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">Created</dt>
-                <dd className="text-slate-700">{formatDate(task.createdAt)}</dd>
+                <dt className="text-zinc-400">Created</dt>
+                <dd className="text-zinc-300">{formatDate(task.createdAt)}</dd>
               </div>
               {task.submittedAt && (
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Submitted</dt>
-                  <dd className="text-slate-700">{formatDate(task.submittedAt)}</dd>
+                  <dt className="text-zinc-400">Submitted</dt>
+                  <dd className="text-zinc-300">{formatDate(task.submittedAt)}</dd>
                 </div>
               )}
               {task.completedAt && (
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Completed</dt>
-                  <dd className="text-slate-700">{formatDate(task.completedAt)}</dd>
+                  <dt className="text-zinc-400">Completed</dt>
+                  <dd className="text-zinc-300">{formatDate(task.completedAt)}</dd>
                 </div>
               )}
             </dl>
@@ -677,25 +677,25 @@ export function TaskDetailPage() {
 
           {/* Approval History */}
           <div className="tf-card p-5">
-            <h3 className="mb-3 text-sm font-semibold text-navy-900">Approval History</h3>
+            <h3 className="mb-3 text-sm font-semibold text-zinc-100">Approval History</h3>
             {approvals.length === 0 ? (
-              <p className="text-xs text-slate-400">Not yet submitted for approval.</p>
+              <p className="text-xs text-zinc-500">Not yet submitted for approval.</p>
             ) : (
               <div className="space-y-3">
                 {approvals.map((a) => (
                   <div
                     key={a.id}
-                    className="rounded-lg border border-slate-200 p-3 text-xs space-y-1"
+                    className="rounded-lg border border-zinc-800 p-3 text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-navy-900">
+                      <span className="font-semibold text-zinc-100">
                         R{a.submissionRound} · S{a.stageOrder} {a.stageName}
                       </span>
                       <ApprovalStatusBadge status={a.status} />
                     </div>
-                    <p className="text-slate-500">Reviewer: {a.reviewer?.name ?? '—'}</p>
-                    {a.comment && <p className="text-slate-700 italic">“{a.comment}”</p>}
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-zinc-400">Reviewer: {a.reviewer?.name ?? '—'}</p>
+                    {a.comment && <p className="text-zinc-300 italic">“{a.comment}”</p>}
+                    <p className="text-[11px] text-zinc-500">
                       {a.decidedAt
                         ? `Decided ${formatDateTime(a.decidedAt)}`
                         : `Due ${formatDateTime(a.dueAt)}`}
@@ -709,18 +709,18 @@ export function TaskDetailPage() {
           {/* Activity Timeline */}
           <div className="tf-card p-5">
             <div className="mb-3 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-slate-500" />
-              <h3 className="text-sm font-semibold text-navy-900">Activity Timeline</h3>
+              <Clock className="h-4 w-4 text-zinc-400" />
+              <h3 className="text-sm font-semibold text-zinc-100">Activity Timeline</h3>
             </div>
             {auditHistory.length === 0 ? (
-              <p className="text-xs text-slate-400">No events logged.</p>
+              <p className="text-xs text-zinc-500">No events logged.</p>
             ) : (
-              <ol className="space-y-3 border-l border-slate-200 pl-3">
+              <ol className="space-y-3 border-l border-zinc-800 pl-3">
                 {auditHistory.map((log) => (
                   <li key={log.id} className="relative text-xs">
-                    <span className="absolute -left-[17px] top-1.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />
-                    <p className="text-slate-700">{log.summary}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
+                    <span className="absolute -left-[17px] top-1.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#111114]" />
+                    <p className="text-zinc-300">{log.summary}</p>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
                       {formatRelative(log.createdAt)}
                     </p>
                   </li>
@@ -892,7 +892,7 @@ export function TaskDetailPage() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-zinc-800/70 pt-4">
             <button
               type="button"
               onClick={() => setEditOpen(false)}

@@ -56,8 +56,8 @@ export function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-navy-900">Settings</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-xl font-semibold text-zinc-100">Settings</h2>
+        <p className="text-sm text-zinc-400">
           Your profile details and organization-level approval configuration.
         </p>
       </div>
@@ -65,25 +65,25 @@ export function SettingsPage() {
       {/* Profile Summary */}
       <div className="tf-card p-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-navy-900">My Account</h3>
+          <h3 className="text-sm font-semibold text-zinc-100">My Account</h3>
           {user && <RoleBadge role={user.role} />}
         </div>
         <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs text-slate-500">Full Name</dt>
-            <dd className="mt-0.5 font-medium text-navy-900">{user?.name}</dd>
+            <dt className="text-xs text-zinc-400">Full Name</dt>
+            <dd className="mt-0.5 font-medium text-zinc-100">{user?.name}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500">Email</dt>
-            <dd className="mt-0.5 font-medium text-navy-900">{user?.email}</dd>
+            <dt className="text-xs text-zinc-400">Email</dt>
+            <dd className="mt-0.5 font-medium text-zinc-100">{user?.email}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500">Department</dt>
-            <dd className="mt-0.5 font-medium text-navy-900">{user?.department}</dd>
+            <dt className="text-xs text-zinc-400">Department</dt>
+            <dd className="mt-0.5 font-medium text-zinc-100">{user?.department}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500">Job Title</dt>
-            <dd className="mt-0.5 font-medium text-navy-900">{user?.jobTitle}</dd>
+            <dt className="text-xs text-zinc-400">Job Title</dt>
+            <dd className="mt-0.5 font-medium text-zinc-100">{user?.jobTitle}</dd>
           </div>
         </dl>
       </div>
@@ -97,10 +97,10 @@ export function SettingsPage() {
         }}
       >
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-brand-600" />
-          <h3 className="text-sm font-semibold text-navy-900">Organization Policy</h3>
+          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <h3 className="text-sm font-semibold text-zinc-100">Organization Policy</h3>
           {!isAdmin && (
-            <span className="ml-auto text-xs text-slate-400">Read-only (Admin required)</span>
+            <span className="ml-auto text-xs text-zinc-500">Read-only (Admin required)</span>
           )}
         </div>
 
@@ -152,7 +152,7 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+        <label className="flex items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-300">
           <input
             type="checkbox"
             disabled={!isAdmin}
@@ -160,10 +160,10 @@ export function SettingsPage() {
             onChange={(e) =>
               setForm({ ...form, allowPublicRegistration: e.target.checked })
             }
-            className="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+            className="mt-0.5 rounded border-zinc-700 text-emerald-400 focus:ring-emerald-500/30"
           />
           <span>
-            <strong className="text-navy-900">Allow public employee registration</strong>
+            <strong className="text-zinc-100">Allow public employee registration</strong>
             <br />
             Disabled by default for security. Even when enabled, self-registered accounts are
             strictly limited to the EMPLOYEE role.

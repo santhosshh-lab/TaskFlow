@@ -48,24 +48,24 @@ export function Modal({
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-navy-950/50 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/75 backdrop-blur-[3px] animate-fade-in"
         onClick={onClose}
       />
       <div
         className={cn(
-          'relative z-10 w-full rounded-xl bg-white shadow-elevated border border-slate-200 max-h-[90vh] flex flex-col',
+          'relative z-10 flex max-h-[90vh] w-full flex-col rounded-xl border border-zinc-800 bg-[#111114] shadow-elevated animate-scale-in',
           SIZE_CLASSES[size]
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-zinc-800 px-6 py-4">
           <div>
-            <h2 className="text-base font-semibold text-navy-900">{title}</h2>
-            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+            <h2 className="text-base font-semibold text-zinc-100">{title}</h2>
+            {description && <p className="mt-0.5 text-sm text-zinc-400">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-200"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />

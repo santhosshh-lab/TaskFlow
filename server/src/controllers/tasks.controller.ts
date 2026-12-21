@@ -80,22 +80,23 @@ export const listTasks = asyncHandler(async (req: AuthenticatedRequest, res: Res
   const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>, 20, 100);
   const filter: Record<string, unknown> = {};
 
-  // Role-based scoping
+  // Role-based scoping (cast to ObjectId so both find() and aggregate() match accurately)
+  const uid = new mongoose.Types.ObjectId(req.user!.id);
   if (req.user!.role === 'EMPLOYEE') {
-    filter.$or = [{ createdBy: req.user!.id }, { assignedTo: req.user!.id }];
+    filter.$or = [{ createdBy: uid }, { assignedTo: uid }];
   } else if (req.user!.role === 'REVIEWER') {
     filter.$or = [
-      { createdBy: req.user!.id },
-      { assignedTo: req.user!.id },
-      { currentReviewerId: req.user!.id },
-      { 'workflowSnapshot.stages.approverId': new mongoose.Types.ObjectId(req.user!.id) },
+      { createdBy: uid },
+      { assignedTo: uid },
+      { currentReviewerId: uid },
+      { 'workflowSnapshot.stages.approverId': uid },
     ];
   }
 
   if (status) filter.status = status;
   if (priority) filter.priority = priority;
-  if (assignedTo) filter.assignedTo = assignedTo;
-  if (workflowId) filter.workflowId = workflowId;
+  if (assignedTo) filter.assignedTo = new mongoose.Types.ObjectId(assignedTo);
+  if (workflowId) filter.workflowId = new mongoose.Types.ObjectId(workflowId);
 
   if (deadlineFrom || deadlineTo || overdueOnly === 'true') {
     const deadlineFilter: Record<string, Date> = {};

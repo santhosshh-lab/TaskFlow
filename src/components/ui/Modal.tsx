@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/format';
 
@@ -41,9 +42,9 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
     >
@@ -53,11 +54,11 @@ export function Modal({
       />
       <div
         className={cn(
-          'relative z-10 flex max-h-[90vh] w-full flex-col rounded-xl border border-zinc-800 bg-[#111114] shadow-elevated animate-scale-in',
+          'relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#111114] shadow-elevated animate-scale-in',
           SIZE_CLASSES[size]
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-800 px-6 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-zinc-800 px-6 py-4">
           <div>
             <h2 className="text-base font-semibold text-zinc-100">{title}</h2>
             {description && <p className="mt-0.5 text-sm text-zinc-400">{description}</p>}
@@ -73,6 +74,7 @@ export function Modal({
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

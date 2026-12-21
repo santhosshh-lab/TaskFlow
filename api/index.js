@@ -2130,20 +2130,21 @@ var listTasks = asyncHandler(async (req, res) => {
   } = req.query;
   const { page, limit, skip } = parsePagination(req.query, 20, 100);
   const filter = {};
+  const uid = new mongoose13.Types.ObjectId(req.user.id);
   if (req.user.role === "EMPLOYEE") {
-    filter.$or = [{ createdBy: req.user.id }, { assignedTo: req.user.id }];
+    filter.$or = [{ createdBy: uid }, { assignedTo: uid }];
   } else if (req.user.role === "REVIEWER") {
     filter.$or = [
-      { createdBy: req.user.id },
-      { assignedTo: req.user.id },
-      { currentReviewerId: req.user.id },
-      { "workflowSnapshot.stages.approverId": new mongoose13.Types.ObjectId(req.user.id) }
+      { createdBy: uid },
+      { assignedTo: uid },
+      { currentReviewerId: uid },
+      { "workflowSnapshot.stages.approverId": uid }
     ];
   }
   if (status) filter.status = status;
   if (priority) filter.priority = priority;
-  if (assignedTo) filter.assignedTo = assignedTo;
-  if (workflowId) filter.workflowId = workflowId;
+  if (assignedTo) filter.assignedTo = new mongoose13.Types.ObjectId(assignedTo);
+  if (workflowId) filter.workflowId = new mongoose13.Types.ObjectId(workflowId);
   if (deadlineFrom || deadlineTo || overdueOnly === "true") {
     const deadlineFilter = {};
     if (deadlineFrom) deadlineFilter.$gte = new Date(deadlineFrom);

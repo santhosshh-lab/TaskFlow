@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -179,6 +179,13 @@ export function TasksPage() {
   const selectedWf = form.watch('workflowId');
   const tasks = data?.tasks ?? [];
   const meta = data?.meta;
+
+  // Ensure assignedTo stays populated when modal opens or user loads
+  useEffect(() => {
+    if (createOpen && !form.getValues('assignedTo') && user?.id) {
+      form.setValue('assignedTo', user.id);
+    }
+  }, [createOpen, user?.id, form]);
 
   const resetFilters = () => {
     setSearch('');
